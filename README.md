@@ -29,7 +29,7 @@
 | [`refactor-poo/`](refactor-poo) | Ejercicio de refactorización a POO. `original/` tiene el código del enunciado y `src/` la versión refactorizada, con salida idéntica. |
 | [`postman/`](postman) | Colección de Postman para probar la API. |
 | [`AI-LOG.md`](AI-LOG.md) | Bitácora del uso de IA: prompts, qué se aceptó, qué se corrigió y cómo se verificó. |
-| [`TEORICA.md`](TEORICA.md) | Respuestas de la prueba teórica, hechas sin asistencia de IA. |
+| [`TEORIA.md`](TEORIA.md) | Respuestas de la prueba teórica: partí de un borrador hecho con Claude en chat y las reescribí con mis palabras. |
 | [Análisis de seguridad](AI-LOG.md#ejercicio-3--revisión-crítica-de-una-sugerencia-de-seguridad) | Revisión crítica de la respuesta de IA sobre H2 y credenciales (ejercicio 3 del AI-LOG). |
 
 ### Estructura de la API
@@ -301,9 +301,9 @@ Otras decisiones y límites conocidos:
 
 ## Autoría IA
 
-Usé IA durante toda la prueba, salvo en la prueba teórica. El detalle de cada interacción (prompts, qué acepté, qué rechacé o corregí y cómo lo verifiqué) está en [`AI-LOG.md`](AI-LOG.md).
+Usé IA durante toda la prueba, incluida la prueba teórica: ahí partí de respuestas redactadas con Claude en chat, las revisé y las reescribí con mis palabras. El detalle de cada interacción (prompts, qué acepté, qué rechacé o corregí y cómo lo verifiqué) está en [`AI-LOG.md`](AI-LOG.md).
 
-**Herramientas:** Claude Code para el código, Claude en chat para planear, sugerir casos de prueba y redactar documentación, y ChatGPT para el ejercicio 3 y el logo. La guía visual del front es de [Refero Styles](https://styles.refero.design/style/35f89ccd-614d-4f8f-9cce-bb94309df237).
+**Herramientas:** Claude Code para el código, Claude en chat para planear, sugerir casos de prueba, redactar documentación y el borrador de la prueba teórica, y ChatGPT para el ejercicio 3 y el logo. La guía visual del front es de [Refero Styles](https://styles.refero.design/style/35f89ccd-614d-4f8f-9cce-bb94309df237).
 
 **Generado por IA, con mis requisitos y mi revisión:**
 
@@ -312,6 +312,7 @@ Usé IA durante toda la prueba, salvo en la prueba teórica. El detalle de cada 
 - Las correcciones de los dos bugs que encontré, a partir de mi descripción.
 - El logo y el favicon.
 - La redacción de este README y del AI-LOG, que revisé contra lo que pasó.
+- El borrador de las respuestas de la prueba teórica, que revisé y reescribí con mis palabras.
 
 **Hecho o decidido por mí:**
 
@@ -319,6 +320,6 @@ Usé IA durante toda la prueba, salvo en la prueba teórica. El detalle de cada 
 - Las pruebas manuales en Postman: contrato, seguridad, caracteres especiales y longitudes.
 - Dos bugs encontrados en esas pruebas: listas con `/` en el nombre que no se podían consultar ni borrar, y textos demasiado largos que la API reportaba como "nombre duplicado" sin haber guardado nada.
 - La revisión de lo que generó la IA y las correcciones que pedí, documentadas en el AI-LOG.
-- La prueba teórica, sin asistencia de IA.
+- La versión final de la prueba teórica, escrita con mis palabras.
 
 El código escrito a mano es poco: ajustes puntuales en los tests. Mi trabajo estuvo en dirigir a la IA, probar y no aceptar lo que no cuadraba.
