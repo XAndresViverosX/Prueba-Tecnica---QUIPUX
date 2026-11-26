@@ -3,6 +3,7 @@ package com.quipux.api.dto;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -14,6 +15,9 @@ import java.util.List;
  */
 public record ListaReproduccionDto(
         @NotBlank(message = "El nombre de la lista es obligatorio")
+        // El nombre viaja en la URL (/lists/{listName}) y Tomcat rechaza %2F y %5C,
+        // así que una lista con / o \ quedaría creada pero inaccesible.
+        @Pattern(regexp = "[^/\\\\]*", message = "El nombre de la lista no puede contener / ni \\")
         String nombre,
         String descripcion,
         List<@NotNull(message = "Una canción no puede ser null") @Valid CancionDto> canciones) {
