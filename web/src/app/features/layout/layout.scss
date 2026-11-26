@@ -24,4 +24,20 @@
   display: flex;
   align-items: center;
   gap: 0.6rem;
+  white-space: nowrap;
+}
+
+/* En pantallas pequeñas: marca corta y nada se parte en dos líneas */
+@media (max-width: 600px) {
+  .marca {
+    white-space: nowrap;
+  }
+
+  .marca-resto {
+    display: none;
+  }
+
+  .sesion {
+    gap: 0.4rem;
+  }
 }
