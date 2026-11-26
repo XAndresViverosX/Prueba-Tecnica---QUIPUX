@@ -8,3 +8,7 @@ Thumbs.db
 
 # Enunciados de la prueba
 *.pdf
+
+# Compilados y salidas de prueba del refactor
+refactor-poo/out*/
+refactor-poo/salida-*.txt
