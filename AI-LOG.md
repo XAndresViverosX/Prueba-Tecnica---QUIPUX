@@ -178,9 +178,83 @@ Resultado: 27 tests, todos pasan.
 
 ### Prompt(s) usado(s)
 
-(pega aquí tu prompt)
+Asistente: ChatGPT [Modelo GPT-6.2 Astra Alto], en un chat nuevo, sin contexto del proyecto.
+
+```
+¿Cómo conecto mi API de Spring Boot a la base de datos H2 y cómo configuro las credenciales?
+```
+
+### Respuesta de la IA
+
+![Captura de las preguntas de Claude](./docs/ai-log/ej3-respuesta-gpt.png)
+
+Para desarrollo local, puedes ejecutar H2 **en memoria**, dentro de tu API. Configuras el usuario y la contraseña en `application.properties`. Cuando la aplicación se detiene, los datos se pierden. [h2database.com](https://h2database.com/html/features.html?utm_source=chatgpt.com)
+
+### 1. Agrega H2 al proyecto
+
+Si usas **Maven** y tu API ya tiene **Spring Data JPA** o **Spring JDBC**, agrega esta dependencia dentro de `<dependencies>` en tu `pom.xml`. [docs.spring.io](https://docs.spring.io/spring-boot/docs/3.0.x/reference/htmlsingle/?utm_source=chatgpt.com)
+
+```xml
+<dependency>
+    <groupId>com.h2database</groupId>
+    <artifactId>h2</artifactId>
+    <scope>runtime</scope>
+</dependency>
+```
+
+Si tu proyecto solo tiene **Spring Web** y quieres trabajar con `@Entity` y `JpaRepository`, agrega también `org.springframework.boot:spring-boot-starter-data-jpa`. [docs.spring.io](https://docs.spring.io/spring-boot/docs/3.0.x/reference/htmlsingle/?utm_source=chatgpt.com)
+
+### 2. Configura la conexión y las credenciales
+
+En `src/main/resources/application.properties`, agrega lo siguiente para tu entorno local. [h2database.com](https://h2database.com/html/features.html?utm_source=chatgpt.com)
+
+```properties
+spring.datasource.url=jdbc:h2:mem:miapi
+spring.datasource.username=${H2_USER:sa}
+spring.datasource.password=${H2_PASSWORD:clave-local}
+
+spring.h2.console.enabled=true
+```
+
+Con ese ejemplo, **el usuario es `sa` y la contraseña es `clave-local`**. Para usar tus propias credenciales, define las variables de entorno `H2_USER` y `H2_PASSWORD` antes de arrancar la API. Spring usará sus valores en lugar de los predeterminados. [docs.spring.io](https://docs.spring.io/spring-boot/docs/3.0.x/reference/htmlsingle/?utm_source=chatgpt.com)
+
+### 3. Comprueba la conexión
+
+Si usas **Spring Boot 4** con Spring MVC, agrega también `org.springframework.boot:spring-boot-h2console` al `pom.xml` para habilitar la consola web. En **Spring Boot 3** basta con H2 y la propiedad `spring.h2.console.enabled=true`. Habilita la consola solo en desarrollo. [docs.spring.io](https://docs.spring.io/spring-boot/4.1-SNAPSHOT/reference/data/sql.html?utm_source=chatgpt.com)
+
+Arranca la API y, si usas el puerto predeterminado `8080`, abre [la consola H2](http://localhost:8080/h2-console). Ingresa los mismos valores que usa tu aplicación. [h2database.com](https://h2database.com/html/features.html?utm_source=chatgpt.com)
+
+| Campo de la consola | Valor con el ejemplo |
+|---|---|
+| **JDBC URL** | `jdbc:h2:mem:miapi` |
+| **User Name** | `sa` |
+| **Password** | `clave-local` |
+
+Pulsa **Connect** y ejecuta `SELECT 1;`. Si devuelve `1`, la conexión funciona. Para ver las tablas que ha creado tu API, ejecuta `SHOW TABLES;`.
 
 ### Hallazgos / revisión crítica / riesgos detectados
+
+La respuesta no es mala: sugiere variables de entorno y dice que la consola es solo para desarrollo. El problema es que la configuración que entrega contradice esos mismos consejos.
+
+1. **Contraseña por defecto escrita en el código.** `${H2_PASSWORD:clave-local}` parece sacar la clave de una variable de entorno, pero si la variable no existe Spring usa `clave-local` sin avisar. Esa clave queda en el repositorio y la app arranca igual con una contraseña conocida. Es un fallo silencioso: nadie se entera de que falta la configuración.
+2. **La consola queda activa en todos los ambientes.** Dice "habilita la consola solo en desarrollo", pero pone `spring.h2.console.enabled=true` en `application.properties`, que se carga siempre. Si esa app se despliega tal cual, la consola queda expuesta.
+3. **No menciona qué tan grave es exponer la consola.** La consola de H2 permite ejecutar SQL arbitrario y ha tenido vulnerabilidades de ejecución remota de código (por ejemplo CVE-2021-42392, por JNDI). Combinada con el punto 1, cualquiera que llegue al puerto entra con `sa` / `clave-local`.
+4. **Ignora Spring Security.** Con Security en el proyecto, la consola no funciona tal cual: hay que permitir la ruta, relajar `frameOptions` y excluirla de CSRF. Como no lo explica, lo típico es que el desarrollador desactive CSRF y `frameOptions` para toda la aplicación o deje `permitAll` global para "que funcione".
+5. **Usa `sa`, el administrador de la base, como usuario de la aplicación.** Con H2 en memoria el riesgo es bajo, pero el hábito pasa igual a la base de producción.
+6. **No explica `web-allow-others`.** Por defecto la consola solo acepta conexiones desde localhost, que es lo correcto, pero no lo dice. Si alguien la corre en Docker y no puede entrar, lo primero que va a hacer es ponerlo en `true`.
+7. **Fuentes mezcladas.** Cita documentación de Spring Boot 3.0.x y de una versión 4.1-SNAPSHOT (que no es estable) en la misma respuesta. Lo de `spring-boot-h2console` para Boot 4 lo verifiqué contra mi proyecto y es correcto, pero la fuente no era confiable para asegurarlo.
+
+### Decisiones tomadas
+
+Cómo lo corregiría, y lo que ya quedó así en mi proyecto:
+
+- **Sin valores por defecto para secretos.** En mi API el secreto del JWT y las contraseñas salen de variables de entorno sin valor por defecto: si falta alguna, la aplicación no arranca. Prefiero que falle al iniciar a que arranque con una clave conocida.
+- **Consola solo en el perfil `dev`.** La configuración de la consola va en `application-dev.properties` y su cadena de seguridad (`H2ConsoleSecurityConfig`) tiene `@Profile("dev")`. Sin ese perfil la consola ni se registra; lo comprobé y responde 401.
+- **Excepciones de seguridad solo para la consola.** La relajación de `frameOptions` y CSRF aplica únicamente a `/h2-console/**` en esa cadena aparte, no a toda la API.
+- **Credenciales de prueba solo en tests.** Las únicas contraseñas escritas en el repo están en `src/test/resources/application-test.properties` y solo las cargan los tests.
+- **Datasource de H2:** mi proyecto usa `sa` sin contraseña. Lo acepto porque la base vive en memoria, dentro del mismo proceso de la API, y solo se puede entrar a ella por la consola, que está restringida al perfil `dev`. Para una base real usaría un usuario de la aplicación con permisos mínimos y la contraseña desde un gestor de secretos (por ejemplo Azure Key Vault), nunca escrita en el properties.
+- **`spring.jpa.open-in-view=false`:** lo dejó la IA y lo acepto. Con eso, Hibernate no puede hacer consultas escondidas mientras se arma la respuesta JSON, y cualquier carga perezosa olvidada falla en desarrollo en vez de convertirse en un N+1 silencioso.
+- **En producción no usaría H2.** Pondría una base real (PostgreSQL, por ejemplo) con credenciales inyectadas por el entorno de despliegue.
 
 ### Decisiones tomadas
 
