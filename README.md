@@ -12,10 +12,10 @@
 </p>
 
 <p align="center">
-  <img alt="Java 21" src="https://img.shields.io/badge/Java-21-121212?logo=openjdk&logoColor=white">
-  <img alt="Spring Boot 4.2" src="https://img.shields.io/badge/Spring%20Boot-4.2-121212?logo=springboot&logoColor=6db33f">
-  <img alt="Angular 21" src="https://img.shields.io/badge/Angular-21-121212?logo=angular&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-28%20API%20%2B%201%20web-699fff">
+  <img alt="Java 21" src="docs/img/badges/java.svg">
+  <img alt="Spring Boot 4.2" src="docs/img/badges/spring-boot.svg">
+  <img alt="Angular 21" src="docs/img/badges/angular.svg">
+  <img alt="Tests" src="docs/img/badges/tests.svg">
 </p>
 
 ---
