@@ -97,7 +97,7 @@ public enum Posicion {
 - **Listas de solo lectura en los getters.** Evita que alguien agregue jugadores por fuera de `agregarTitular` / `agregarSuplente`.
 - **Quitar el `split("-")`.** Guardar "Juan-Delantero" en un String y partirlo en tiempo de ejecución era frágil; ahora se crea `new Jugador("Juan", Posicion.DELANTERO)`.
 
-- **Validaciones básicas (nulos y títulos negativos).** No las pedí, Claude las agregó por su cuenta. Las dejé porque no cambian la salida y evitan crear un equipo o jugador en un estado inválido, pero las reviso una por una para confirmar que no alteran el comportamiento.
+- **Validaciones básicas (nulos y títulos negativos).** No las pedí, Claude las agregó por su cuenta. Las dejé porque no cambian la salida (lo confirmé con la comparación byte a byte de abajo) y evitan crear un equipo o jugador en un estado inválido.
 
 ### ¿Qué rechacé o corregí y por qué?
 
@@ -125,9 +125,40 @@ Para no cambiar la salida en Windows, los reportes terminan cada línea con `Sys
 
 ### Prompt(s) usado(s)
 
-(pega aquí tu prompt)
+Los tests no salieron de un prompt aparte: Claude los propuso dentro del plan de la API y los generó en la misma sesión. El prompt fue este:
+
+```
+Sigue la API en api/. Genera el proyecto con Spring Boot (versión estable más reciente), Java 21, Maven con wrapper, Web, Data JPA, H2, Validation y Security.
+
+Contrato:
+POST /lists crea una lista. 201 con Location y el body. Nombre null o vacío da 400, nombre repetido da 409.
+GET /lists devuelve todas.
+GET /lists/{listName} devuelve una, 404 si no existe.
+DELETE /lists/{listName} da 204, o 404 si no existe.
+
+JSON tal cual, sin traducir campos:
+{"nombre":"","descripcion":"","canciones":[{"titulo":"","artista":"","album":"","anno":"","genero":""}]}
+
+Decisiones mías: Cancion es entidad con @OneToMany desde la lista (cascade y orphanRemoval), DTOs separados de las entidades, errores centralizados con @RestControllerAdvice y el GET por nombre con JOIN FETCH para no caer en N+1.
+
+La seguridad todavía no, eso va después. Antes de escribir código muéstrame cómo vas a organizar los paquetes.
+```
+
+Resultado: 24 tests, todos pasan (`.\mvnw test`, los corrí yo).
+- Servicio (8): unitarios con Mockito.
+- Controlador (11): `@WebMvcTest`. Cubren 201 con `Location`, 400 por nombre null, vacío o solo espacios, 400 por canción null y por JSON mal formado, 409, 404 y 204.
+- Repositorio (4): `@DataJpaTest`. Cubren JOIN FETCH con orden de canciones, que no se dupliquen listas, borrado en cascada y nombre único.
+- Contexto (1): carga de la aplicación.
 
 ### Análisis / casos faltantes / hallazgos
+
+La cobertura funcional del contrato es buena: están los códigos que pide el enunciado más el 409. Lo que falta:
+
+- Seguridad: ningún test valida 401 sin token, 403 cuando un USER intenta crear o borrar, ni token vencido o alterado. Tiene sentido porque se generaron antes de la seguridad, pero es lo más importante que queda sin probar.
+- Flujo completo: no hay una prueba de integración con `@SpringBootTest` que cree, consulte, borre y vuelva a consultar contra la base real. Las del controlador usan el servicio mockeado.
+- Nombres con caracteres especiales: lo probé en Postman. Con tildes ("Canción Ñandú") funciona: 201 y luego GET 200. Con barra no: "AC/DC" se crea con 201, pero `GET /lists/AC%2FDC` responde 400 con una página HTML de Tomcat, porque el servidor rechaza `%2F` en la URL por defecto. Resultado: se puede crear una lista que después no se puede consultar ni borrar, y el error ni siquiera sale en el formato JSON de los demás. Ningún test generado lo detectó.
+- Límites de longitud: la columna `nombre` es varchar(255) y `descripcion` varchar(1000). [PENDIENTE: resultado con 1001 caracteres]
+- GET /lists sin ninguna lista: debería devolver `[]` con 200.
 
 ### Lo que implementé o corregí yo mismo
 
@@ -146,6 +177,22 @@ Para no cambiar la salida en Windows, los reportes terminan cada línea con `Sys
 ---
 
 ## Reflexión final (obligatoria)
+
+- Usó `@OrderColumn` en una relación bidireccional, que Hibernate no recomienda, y me dijo que el UPDATE extra no importaba en vez de reconocer el problema. Lo vi por el warning en el log, no porque la IA lo dijera.
+
+## Construcción de la API: decisiones y correcciones a la IA
+
+- Versión: pedí Spring Boot 3 y la IA me avisó que la 3.5 ya no tiene soporte gratuito (desde el 30/06/2026). Acepté subir a 4.2.0 porque el proyecto todavía no tenía código.
+- N+1 en GET /lists: la IA solo puso JOIN FETCH en el GET por nombre. Le pedí agregarlo también al listado general, porque si no se hace una consulta de canciones por cada lista. Lo verifiqué con el log SQL: una sola consulta.
+- Condición de carrera en el 409: la propuesta validaba duplicados solo con `existsByNombre`. Si llegan dos POST iguales al mismo tiempo, los dos pasan la validación. Pedí además una restricción `unique` en la columna y que esa violación también responda 409.
+- `@OrderColumn` mal usado: la IA lo puso en una relación con `mappedBy`, Hibernate lo advirtió en el log (HHH160246) y generaba un UPDATE extra por canción. La IA lo había presentado como un costo sin importancia. Lo cambié a `@OrderBy("id")`.
+- Procesos colgados: la IA dejó una instancia de la API corriendo (en el 8099) después de sus pruebas y tuve que detenerla. Aparte, en mi equipo el 8080 lo ocupa otro servicio (AgentService), así que corro la API con `--server.port=8081`. El proyecto sigue en 8080 por defecto.
+- Login con token vencido: si una petición a /auth/login lleva un Bearer inválido, Spring responde 401 antes de llegar al endpoint, aunque la ruta sea pública. Lo encontré en Postman porque el login heredaba el token de la colección. Lo tengo en cuenta para el front: el interceptor no debe enviar el token a /auth/login.
+- Seguridad JWT: pedí usar el soporte de Spring (oauth2-resource-server con Nimbus, HS256) en vez de jjwt con un filtro escrito a mano, para no reimplementar validación de tokens. El secreto y las contraseñas salen de variables de entorno y la app no arranca si faltan.
+- La IA sobrescribió el `toString()` de `LoginRequest` para que la contraseña no termine en un log. No se lo pedí y lo acepté: un `record` imprime todos sus campos por defecto.
+- CSRF desactivado: lo acepté porque el token viaja en el header `Authorization` y no hay cookies ni sesión. Si el token pasara a una cookie, habría que volver a activarlo.
+- Con `denyAll`, una ruta mal escrita como `/list` responde 403 en vez de 404. Lo noté probando en Postman. Es más seguro (no revela qué rutas existen), pero confunde al depurar.
+- Spring Security 7 publica solo el endpoint `/.well-known/oauth-protected-resource`. No lo pedí; la IA lo descubrió en las pruebas. Es metadata pública del RFC 9728 y lo dejé.
 
 ### ¿Dónde falló, alucinó o se equivocó la IA durante esta prueba?
 
