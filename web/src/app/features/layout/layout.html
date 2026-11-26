@@ -1,0 +1,17 @@
+<header class="barra">
+  <div class="barra-contenido">
+    <a routerLink="/listas" class="marca">🎵 Listas de reproducción</a>
+
+    <div class="sesion">
+      <span>{{ auth.usuario() }}</span>
+      <span class="badge">{{ auth.esAdmin() ? 'ADMIN' : 'USER' }}</span>
+      <button type="button" class="btn btn-secundario btn-pequeno" (click)="cerrarSesion()">
+        Cerrar sesión
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="contenedor">
+  <router-outlet />
+</main>

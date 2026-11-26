@@ -1,0 +1,32 @@
+<main class="pantalla-login">
+  <form class="tarjeta" [formGroup]="form" (ngSubmit)="ingresar()" novalidate>
+    <h1>Iniciar sesión</h1>
+    <p class="texto-suave">Listas de reproducción</p>
+
+    @if (errorGeneral(); as error) {
+      <div class="mensaje mensaje-error" role="alert">{{ error }}</div>
+    }
+
+    <div class="campo">
+      <label for="usuario">Usuario</label>
+      <input id="usuario" formControlName="usuario" autocomplete="username"
+             [class.invalido]="errorDe('usuario')" [attr.aria-invalid]="!!errorDe('usuario')" />
+      @if (errorDe('usuario'); as error) {
+        <span class="error-campo">{{ error }}</span>
+      }
+    </div>
+
+    <div class="campo">
+      <label for="contrasena">Contraseña</label>
+      <input id="contrasena" type="password" formControlName="contrasena" autocomplete="current-password"
+             [class.invalido]="errorDe('contrasena')" [attr.aria-invalid]="!!errorDe('contrasena')" />
+      @if (errorDe('contrasena'); as error) {
+        <span class="error-campo">{{ error }}</span>
+      }
+    </div>
+
+    <button type="submit" class="btn btn-primario ancho-completo" [disabled]="enviando()">
+      {{ enviando() ? 'Ingresando…' : 'Ingresar' }}
+    </button>
+  </form>
+</main>

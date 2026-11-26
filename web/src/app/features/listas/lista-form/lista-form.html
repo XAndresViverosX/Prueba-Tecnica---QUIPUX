@@ -1,0 +1,76 @@
+<p><a routerLink="/listas">← Volver a las listas</a></p>
+
+<form class="tarjeta" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+  <h1>Nueva lista</h1>
+
+  @if (errorGeneral(); as error) {
+    <div class="mensaje mensaje-error" role="alert">{{ error }}</div>
+  }
+
+  <div class="campo">
+    <label for="nombre">Nombre *</label>
+    <input id="nombre" formControlName="nombre"
+           [class.invalido]="errorDe('nombre', form.controls.nombre)"
+           [attr.aria-invalid]="!!errorDe('nombre', form.controls.nombre)" />
+    @if (errorDe('nombre', form.controls.nombre); as error) {
+      <span class="error-campo">{{ error }}</span>
+    }
+  </div>
+
+  <div class="campo">
+    <label for="descripcion">Descripción</label>
+    <textarea id="descripcion" formControlName="descripcion" rows="2"
+              [class.invalido]="errorDe('descripcion', form.controls.descripcion)"></textarea>
+    @if (errorDe('descripcion', form.controls.descripcion); as error) {
+      <span class="error-campo">{{ error }}</span>
+    }
+  </div>
+
+  <fieldset class="canciones">
+    <legend>Canciones ({{ canciones.length }})</legend>
+
+    @if (errorDe('canciones', canciones); as error) {
+      <span class="error-campo">{{ error }}</span>
+    }
+
+    @for (cancion of canciones.controls; track cancion; let i = $index) {
+      <div class="cancion" [formGroup]="cancion">
+        <div class="cancion-encabezado">
+          <strong>Canción {{ i + 1 }}</strong>
+          <button type="button" class="btn btn-secundario btn-pequeno" (click)="quitarCancion(i)"
+                  [attr.aria-label]="'Quitar canción ' + (i + 1)">
+            Quitar
+          </button>
+        </div>
+
+        @if (errorDe('canciones[' + i + ']', cancion); as error) {
+          <span class="error-campo">{{ error }}</span>
+        }
+
+        <div class="cancion-campos">
+          @for (campo of camposCancion; track campo.clave) {
+            <div class="campo">
+              <label [for]="'cancion-' + i + '-' + campo.clave">{{ campo.etiqueta }}</label>
+              <input [id]="'cancion-' + i + '-' + campo.clave" [formControlName]="campo.clave"
+                     [class.invalido]="errorDe('canciones[' + i + '].' + campo.clave, cancion.controls[campo.clave])" />
+              @if (errorDe('canciones[' + i + '].' + campo.clave, cancion.controls[campo.clave]); as error) {
+                <span class="error-campo">{{ error }}</span>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    } @empty {
+      <p class="texto-suave">La lista no tiene canciones. Puedes crearla así o agregar algunas.</p>
+    }
+
+    <button type="button" class="btn btn-secundario" (click)="agregarCancion()">+ Agregar canción</button>
+  </fieldset>
+
+  <div class="acciones-form">
+    <a routerLink="/listas" class="btn btn-secundario">Cancelar</a>
+    <button type="submit" class="btn btn-primario" [disabled]="enviando()">
+      {{ enviando() ? 'Guardando…' : 'Crear lista' }}
+    </button>
+  </div>
+</form>

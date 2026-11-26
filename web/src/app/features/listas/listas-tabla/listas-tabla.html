@@ -1,0 +1,62 @@
+<div class="encabezado-seccion encabezado-listas">
+  <h1>Listas de reproducción</h1>
+  @if (auth.esAdmin()) {
+    <a routerLink="/nueva-lista" class="btn btn-primario">+ Nueva lista</a>
+  }
+</div>
+
+@if (cargando()) {
+  <p class="texto-suave">Cargando listas…</p>
+} @else if (error(); as mensaje) {
+  <div class="mensaje mensaje-error" role="alert">
+    {{ mensaje }}
+    <button type="button" class="btn btn-secundario btn-pequeno" (click)="cargar()">Reintentar</button>
+  </div>
+} @else if (listas().length === 0) {
+  <div class="tarjeta texto-suave">
+    Todavía no hay listas.
+    @if (auth.esAdmin()) {
+      <a routerLink="/nueva-lista">Crea la primera</a>.
+    }
+  </div>
+} @else {
+  <div class="tarjeta tarjeta-tabla">
+    <table class="tabla tabla-listas">
+      <thead>
+        <tr>
+          <th scope="col">Nombre</th>
+          <th scope="col">Descripción</th>
+          <th scope="col">Canciones</th>
+          @if (auth.esAdmin()) {
+            <th scope="col" class="columna-acciones"><span class="sr-only">Acciones</span></th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (lista of listas(); track lista.nombre) {
+          <tr class="fila-clicable" (click)="verDetalle(lista)">
+            <td>
+              <a [routerLink]="['/listas', lista.nombre]" (click)="$event.stopPropagation()">{{ lista.nombre }}</a>
+            </td>
+            <td class="texto-suave">{{ lista.descripcion || '—' }}</td>
+            <td>
+              {{ lista.canciones.length }}
+              <span class="solo-movil">{{ lista.canciones.length === 1 ? 'canción' : 'canciones' }}</span>
+            </td>
+            @if (auth.esAdmin()) {
+              <td class="columna-acciones">
+                <button type="button" class="btn btn-peligro btn-pequeno"
+                        [disabled]="borrando() === lista.nombre"
+                        (click)="borrar(lista, $event)">
+                  {{ borrando() === lista.nombre ? 'Borrando…' : 'Borrar' }}
+                </button>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+<app-confirmar-dialogo />

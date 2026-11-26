@@ -1,0 +1,34 @@
+.canciones {
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: var(--espacio);
+  margin: 0 0 calc(var(--espacio) * 1.5);
+
+  legend {
+    font-weight: 600;
+    padding: 0 0.4rem;
+  }
+}
+
+.cancion {
+  border-bottom: 1px dashed var(--color-borde);
+  padding-bottom: 0.5rem;
+  margin-bottom: var(--espacio);
+}
+
+.cancion-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.cancion-campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0 0.75rem;
+
+  .campo {
+    margin-bottom: 0.5rem;
+  }
+}

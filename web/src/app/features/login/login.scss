@@ -1,0 +1,22 @@
+.pantalla-login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--espacio);
+}
+
+.tarjeta {
+  width: min(380px, 100%);
+
+  h1 {
+    margin-bottom: 0.25rem;
+  }
+
+  > .texto-suave {
+    margin: 0 0 1.5rem;
+  }
+}
+
+.ancho-completo {
+  width: 100%;
+}

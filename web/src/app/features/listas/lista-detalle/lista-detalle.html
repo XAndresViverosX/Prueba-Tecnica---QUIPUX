@@ -1,0 +1,54 @@
+<p><a routerLink="/listas">← Volver a las listas</a></p>
+
+@if (cargando()) {
+  <p class="texto-suave">Cargando lista…</p>
+} @else if (error(); as mensaje) {
+  <div class="mensaje mensaje-error" role="alert">{{ mensaje }}</div>
+} @else if (lista(); as lista) {
+  <div class="encabezado-seccion">
+    <div>
+      <h1>{{ lista.nombre }}</h1>
+      <p class="texto-suave subtitulo">{{ lista.descripcion || 'Sin descripción' }}</p>
+    </div>
+    @if (auth.esAdmin()) {
+      <button type="button" class="btn btn-peligro" [disabled]="borrando()" (click)="borrar()">
+        {{ borrando() ? 'Borrando…' : 'Borrar lista' }}
+      </button>
+    }
+  </div>
+
+  <h2>Canciones ({{ lista.canciones.length }})</h2>
+
+  @if (lista.canciones.length === 0) {
+    <div class="tarjeta texto-suave">Esta lista no tiene canciones.</div>
+  } @else {
+    <div class="tarjeta tarjeta-tabla">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Título</th>
+            <th scope="col">Artista</th>
+            <th scope="col">Álbum</th>
+            <th scope="col">Año</th>
+            <th scope="col">Género</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (cancion of lista.canciones; track $index) {
+            <tr>
+              <td class="texto-suave">{{ $index + 1 }}</td>
+              <td>{{ cancion.titulo || '—' }}</td>
+              <td>{{ cancion.artista || '—' }}</td>
+              <td>{{ cancion.album || '—' }}</td>
+              <td>{{ cancion.anno || '—' }}</td>
+              <td>{{ cancion.genero || '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}
+
+<app-confirmar-dialogo />

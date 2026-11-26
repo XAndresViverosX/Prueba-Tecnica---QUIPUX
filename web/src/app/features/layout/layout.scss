@@ -1,0 +1,27 @@
+.barra {
+  background: var(--color-superficie);
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.barra-contenido {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0.75rem var(--espacio);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio);
+}
+
+.marca {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--color-texto);
+  text-decoration: none;
+}
+
+.sesion {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
