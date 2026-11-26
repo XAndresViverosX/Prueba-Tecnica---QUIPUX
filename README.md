@@ -15,7 +15,7 @@
   <img alt="Java 21" src="https://img.shields.io/badge/Java-21-121212?logo=openjdk&logoColor=white">
   <img alt="Spring Boot 4.2" src="https://img.shields.io/badge/Spring%20Boot-4.2-121212?logo=springboot&logoColor=6db33f">
   <img alt="Angular 21" src="https://img.shields.io/badge/Angular-21-121212?logo=angular&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-27%20API%20%2B%201%20web-699fff">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-28%20API%20%2B%201%20web-699fff">
 </p>
 
 ---
@@ -136,7 +136,7 @@ La base es **en memoria**: los datos se pierden al detener la API.
 | `POST` | `/auth/login` | Público | `200` con el token · `400` campos vacíos · `401` credenciales incorrectas |
 | `GET` | `/lists` | USER o ADMIN | `200` con todas las listas |
 | `GET` | `/lists/{listName}` | USER o ADMIN | `200` · `404` si no existe |
-| `POST` | `/lists` | ADMIN | `201` con `Location` y el cuerpo · `400` nombre nulo, vacío o con `/` o `\` · `409` nombre repetido |
+| `POST` | `/lists` | ADMIN | `201` con `Location` y el cuerpo · `400` nombre nulo, vacío o con `/` o `\`, o algún campo más largo de lo permitido · `409` nombre repetido |
 | `DELETE` | `/lists/{listName}` | ADMIN | `204` · `404` si no existe |
 
 Sin token, o con un token inválido o vencido, la respuesta es `401`. Con un token válido pero sin el rol necesario, `403`.
@@ -240,9 +240,9 @@ Desde `api/`:
 | `ListaReproduccionServiceTest` | Unitarios del servicio con Mockito | 8 |
 | `ListaReproduccionControllerTest` | Controlador con `@WebMvcTest` y JWT simulado | 11 |
 | `ListaReproduccionRepositoryTest` | Repositorio con `@DataJpaTest` y H2 | 4 |
-| `PruebasPropiasIntegracionTest` | Integración de punta a punta: login, JWT y base reales, sin mocks | 3 |
+| `PruebasPropiasIntegracionTest` | Integración de punta a punta: login, JWT y base reales, sin mocks | 4 |
 | `ApiApplicationTests` | Arranque del contexto | 1 |
-| **Total** | | **27** |
+| **Total** | | **28** |
 
 Los tests no necesitan variables de entorno: usan el perfil `test`, con valores propios en `src/test/resources/application-test.properties`.
 
@@ -312,5 +312,5 @@ Esta prueba se desarrolló con un asistente de IA de programación. El detalle c
 - Requisitos y decisiones de diseño de cada parte: contrato, entidades, manejo de errores, seguridad, estructura de paquetes y carpetas, versiones.
 - Revisión del código generado y correcciones pedidas a la IA, documentadas en el AI-LOG.
 - Pruebas manuales en Postman y en el navegador, incluido el hallazgo del bug de nombres con `/` (`AC/DC`).
-- Los 3 tests de integración de `PruebasPropiasIntegracionTest`.
+- Los 4 tests de integración de `PruebasPropiasIntegracionTest`.
 - La bitácora `AI-LOG.md`.
