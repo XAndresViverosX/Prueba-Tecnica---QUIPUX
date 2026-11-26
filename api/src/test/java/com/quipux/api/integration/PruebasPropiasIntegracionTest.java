@@ -115,4 +115,23 @@ class PruebasPropiasIntegracionTest {
                 .andReturn().getResponse().getContentAsString();
         return JsonPath.read(respuesta, "$.token");
     }
+
+    @Test
+    void descripcionDemasiadoLargaDa400YNoSeReportaComoDuplicado() throws Exception {
+        String tokenAdmin = login("admin", PASS_ADMIN);
+        String descripcionLarga = "a".repeat(1001);
+
+        mockMvc.perform(post("/lists")
+                        .header("Authorization", "Bearer " + tokenAdmin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\":\"ListaLarga\",\"descripcion\":\"%s\",\"canciones\":[]}"
+                                .formatted(descripcionLarga)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errores.descripcion").exists());
+
+        // Antes del arreglo respondía 409 "ya existe" aunque la lista nunca se guardó
+        mockMvc.perform(get("/lists/ListaLarga")
+                        .header("Authorization", "Bearer " + tokenAdmin))
+                .andExpect(status().isNotFound());
+    }
 }
