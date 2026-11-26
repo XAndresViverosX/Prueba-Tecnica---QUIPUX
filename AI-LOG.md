@@ -167,20 +167,24 @@ La cobertura funcional del contrato es buena: están los códigos que pide el en
 - Seguridad: ningún test valida 401 sin token, 403 cuando un USER intenta crear o borrar, ni token vencido o alterado. Tiene sentido porque se generaron antes de la seguridad, pero es lo más importante que queda sin probar.
 - Flujo completo: no hay una prueba de integración con `@SpringBootTest` que cree, consulte, borre y vuelva a consultar contra la base real. Las del controlador usan el servicio mockeado.
 - Nombres con caracteres especiales: lo probé en Postman. Con tildes ("Canción Ñandú") funciona: 201 y luego GET 200. Con barra no: "AC/DC" se crea con 201, pero `GET /lists/AC%2FDC` responde 400 con una página HTML de Tomcat, porque el servidor rechaza `%2F` en la URL por defecto. Resultado: se puede crear una lista que después no se puede consultar ni borrar, y el error ni siquiera sale en el formato JSON de los demás. Ningún test generado lo detectó.
-- Límites de longitud: la columna `nombre` es varchar(255) y `descripcion` varchar(1000). No verifiqué qué pasa si se envía un texto más largo (si responde 400 o termina en 500); queda como caso pendiente.
+- Límites de longitud: probé en Postman una descripción de 1001 caracteres (la columna admite 1000). El POST respondía 409 "Ya existe una lista con ese nombre", pero el GET del mismo nombre daba 404: la lista nunca se guardaba. La base rechazaba el valor por longitud y la API reportaba cualquier error de integridad como nombre duplicado. Ningún test generado lo cubría.
+- Un test generado validaba el comportamiento equivocado: `crearTraduceViolacionDeUnicidadADuplicada` simulaba el duplicado con un `DataIntegrityViolationException` genérico, o sea que daba por bueno que cualquier error de integridad fuera un 409. Al corregir el bug, la IA tuvo que ajustarlo para que use la misma causa que produce H2 con un nombre repetido.
 - GET /lists sin ninguna lista: debería devolver `[]` con 200.
 
 ### Lo que implementé o corregí yo mismo
 
 **Bug que confirmé y corregí.** Revisando qué casos faltaban, probé en Postman nombres con caracteres especiales (la idea de probar con "/" me la sugirió Claude en chat) y confirmé que una lista con nombre "AC/DC" se creaba con 201, pero `GET` y `DELETE` de `/lists/AC%2FDC` respondían 400 con una página HTML de Tomcat, porque el servidor rechaza `%2F` en la URL por defecto. La lista quedaba creada y no había forma de consultarla ni borrarla por la API. Ninguno de los 24 tests generados lo detectaba. La corrección fue validar en el POST (`@Pattern` en el DTO) que el nombre no tenga `/` ni `\`, con 400 y el mensaje en el mapa de errores. El cambio lo hizo Claude Code a partir de mi descripción del bug.
 
+**Segundo bug: longitud reportada como duplicado.** Lo encontré yo en Postman al ver que el POST decía "ya existe" y el GET decía "no existe" para el mismo nombre. Claude en chat me ayudó a interpretar la causa. La corrección la hizo Claude Code a partir de mi descripción: longitudes como constantes compartidas entre la entidad y el DTO, `@Size` en los DTO (400 con el error por campo, por ejemplo `canciones[1].anno`) y una restricción con nombre propio (`uk_lista_nombre`) para que solo esa se convierta en 409. Cualquier otro error de integridad ya no dice "ya existe". Verifiqué en Postman que la descripción de 1001 caracteres ahora da 400.
+
 **Tests que agregué** (`PruebasPropiasIntegracionTest`). Son de integración con `@SpringBootTest`: login real, JWT real y base H2 real, sin mocks. Los tests generados mockean el servicio o simulan el JWT, así que nunca prueban la seguridad de punta a punta. Definí los escenarios con apoyo de Claude en chat, que también me dio el código; yo lo adapté al proyecto (contraseñas de prueba, imports de Spring Boot 4) y verifiqué que pasen.
 
 1. `usuarioConRolUserNoPuedeBorrarYLaListaSigueExistiendo`: admin crea una lista y user intenta borrarla → 403. Después se comprueba que la lista sigue ahí, porque el código de respuesta solo no garantiza que no se haya borrado nada.
 2. `tokenConRolCambiadoAManoEsRechazado`: se toma el token de user, se edita el payload para que diga ADMIN y se conserva la firma original → 401, y la lista no se borra. Simula una escalada de privilegios y prueba que la firma HS256 se valida de verdad. Incluye una aserción que confirma que el payload sí cambió; sin ella, si el rol no se llamara exactamente "USER", el test pasaría por la razón equivocada.
 3. `nombreConBarraSeRechazaYNoQuedaGuardado`: POST con "AC/DC" → 400 con el error en `errores.nombre`, y se verifica en el GET que la lista no quedó guardada, que era justo el problema original.
+4. `descripcionDemasiadoLargaDa400YNoSeReportaComoDuplicado`: POST con una descripción de 1001 caracteres → 400 con el error en `errores.descripcion`, y se verifica que el GET de ese nombre da 404. Antes del arreglo respondía 409 "ya existe" aunque la lista nunca se guardaba.
 
-Resultado: 27 tests, todos pasan.
+Resultado: 28 tests, todos pasan.
 
 ---
 
@@ -290,7 +294,7 @@ Cómo lo corregiría, y lo que ya quedó así en mi proyecto:
 - Confirmación de borrado: acepté un diálogo propio con `<dialog>` nativo en vez de `confirm()` del navegador, que bloquea la página y no sigue el estilo de la app.
 - Pruebas en el navegador: Claude en chat recorrió el front en el navegador de mi equipo como ADMIN y como USER: creación con canciones, 409 junto al campo, validación de "/" antes de enviar, borrado con confirmación, guard de /nueva-lista para USER y un DELETE forzado con token de USER (403, la lista no se borró). En esa revisión apareció que en celular la tabla se salía de la pantalla, y pedí mostrar tarjetas en pantallas pequeñas.
 - El rol que muestra el front sale de leer el JWT sin verificar la firma. Lo acepté porque solo decide qué botones mostrar; quien autoriza de verdad es la API, como se comprobó con el DELETE forzado.
-- Rediseño visual: le di a Claude Code la guía de estilo de Refero (ver encabezado). Acepté tres desviaciones que la IA propuso frente a esa guía.
+- Rediseño visual: le di a Claude Code la guía de estilo de Refero (ver encabezado). Acepté tres desviaciones que la IA propuso frente a esa guía. Un rojo solo para errores y borrar (con un único color de acento, un borrado no se distingue de una acción normal). Contorno de foco visible en los campos (sin él no se ve dónde está el foco al navegar con teclado). Y la fuente Inter en lugar de Söhne, que es de pago. Inter se carga desde Google Fonts; sin internet, cae a la fuente del sistema.
 
 ### Alcance
 
@@ -304,29 +308,37 @@ Cómo lo corregiría, y lo que ya quedó así en mi proyecto:
 
 - Usó `@OrderColumn` en una relación bidireccional, que Hibernate no recomienda, y me dijo que el UPDATE extra no importaba en vez de reconocer el problema. Lo vi por el warning en el log, no porque la IA lo dijera.
 - No validó qué caracteres puede tener el nombre de una lista. Con "AC/DC" se creaba un recurso que la misma API después no podía consultar ni borrar.
+- Al proteger el 409 con la restricción `unique`, capturó cualquier error de integridad de la base como "nombre duplicado". Un texto demasiado largo terminaba diciendo "ya existe una lista" cuando la lista ni siquiera se había guardado. Además, el test que generó para ese caso validaba justo ese comportamiento equivocado.
 - Dejó procesos de la API corriendo después de probar, lo que me ocupó puertos.
 - Claude en chat redactó una primera versión de este AI-LOG que me atribuía cambios que en realidad hizo la IA por su cuenta (el JOIN FETCH del listado y la restricción `unique`). Claude Code lo detectó comparando con el historial y lo corregí. Me quedó la lección de verificar también lo que la IA escribe sobre la IA.
 
 ### ¿Qué parte del trabajo NO delegarías a la IA y por qué?
 
-[REVISA Y AJUSTA CON TUS PALABRAS]
+Comprobar que lo que dice la IA es cierto. En esta prueba los errores no aparecieron porque la IA los reportara, sino porque algo no cuadraba: el POST decía que la lista ya existía y el GET del mismo nombre decía que no; Hibernate soltó un warning sobre `@OrderColumn` que la IA había descrito como un costo sin importancia; una lista "AC/DC" se creaba pero después no se podía borrar. Ninguno de los 24 tests generados detectó esos casos, y uno de ellos (`crearTraduceViolacionDeUnicidadADuplicada`) daba por bueno el comportamiento equivocado. Si yo no pruebo a mano, la IA no se entera de lo que le falta a su propio código.
 
-- **Las decisiones.** Versión de Spring Boot y de Angular, JWT con el soporte de Spring, qué queda fuera del alcance. La IA propone opciones, pero el que responde por el resultado soy yo, y cada opción tiene costos que dependen del contexto (quién va a ejecutar la prueba, cuánto tiempo hay).
-- **La verificación.** No acepté "la salida es idéntica" ni "las pruebas pasan" sin correrlo yo. Varias cosas que la IA presentó como bien (el `@OrderColumn`) solo se vieron leyendo el log.
-- **La seguridad.** Qué rutas quedan abiertas, cómo se manejan los secretos y qué pasa si falta una variable. El ejercicio 3 muestra que una respuesta que suena correcta puede dejar una contraseña conocida y una consola expuesta.
-- **Este registro.** La honestidad sobre qué hizo la IA y qué hice yo no se puede delegar, como mostró la corrección de arriba.
+La seguridad tampoco la dejaría sin revisar. La respuesta de ChatGPT del ejercicio 3 se leía bien y dejaba una contraseña conocida escrita en el código y la consola de H2 activa en todos los ambientes. Qué rutas quedan abiertas, qué pasa si falta una variable de entorno y quién puede borrar qué son cosas que reviso yo, aunque el código lo escriba la IA.
+
+Las decisiones que dependen del contexto. Me quedé en Angular 21 en vez de la 22 porque quien revise la prueba tiene que poder correrla, y eso la IA no lo sabía. Varias decisiones las tomé a partir de recomendaciones de Claude en chat, pero la IA no carga con el resultado: si algo falla en la entrevista o en producción, el que responde soy yo.
+
+Y este registro. Claude en chat redactó una primera versión que me atribuía cambios que en realidad hizo la IA por su cuenta. Si delego la bitácora de lo que hizo la IA a la misma IA sin revisarla, el documento deja de servir para lo que existe.
 
 ### Autoría: qué porcentaje/partes fueron asistidas por IA vs. escritas a mano
 
-[REVISA LOS PORCENTAJES]
+Casi todo el código lo generó la IA. Lo mío fue dirigirla, probar y corregir el rumbo.
 
-- **Código:** casi todo (alrededor del 90 %) lo generó Claude Code a partir de mis prompts. Lo mío fue definir el contrato, las decisiones de diseño y seguridad, pedir correcciones y adaptar los tests propios.
-- **Tests propios:** escenarios definidos con apoyo de Claude en chat, que dio el código; yo lo adapté y verifiqué.
-- **Pruebas manuales:** Postman (contrato, seguridad, caracteres especiales) las hice yo; la revisión del front en el navegador la hizo Claude en chat.
-- **Este AI-LOG:** redactado con apoyo de Claude en chat; los hechos, decisiones y verificaciones los revisé contra lo que pasó.
-- **Ejercicio 3:** la respuesta es de ChatGPT; la crítica la armé con apoyo de Claude en chat y la contrasté con mi proyecto.
+| Parte | IA | Yo |
+|---|---|---|
+| Refactor POO (ej. 1) | Código completo (Claude Code) | Elegí entre las alternativas que propuso y verifiqué la salida byte a byte |
+| API, seguridad JWT y tests generados | Código completo (Claude Code) | Contrato, decisiones de diseño y seguridad en los prompts; revisé los logs y pedí las correcciones |
+| Tests propios (4) | Código (Claude en chat) | Los adapté al proyecto (contraseñas, imports de Boot 4) y verifiqué que pasen |
+| Bugs de "/" y de longitud | Corrección del código (Claude Code) | Los confirmé en Postman y describí el problema. El de longitud lo encontré yo; la idea de probar "/" vino de Claude en chat |
+| Front (Angular) | Código completo (Claude Code) | Requisitos, decisiones (Angular 21, proxy, sessionStorage) y ajustes de diseño |
+| Logo y favicon | ChatGPT | El prompt y la guía de estilo (Refero) |
+| Pruebas manuales | La revisión del front en el navegador la hizo Claude en chat | Postman: contrato, seguridad, caracteres y longitudes |
+| Ejercicio 3 | Respuesta de ChatGPT; Claude en chat me ayudó a armar la crítica | La contrasté con mi proyecto y comprobé la consola H2 sin el perfil `dev` |
+| Este AI-LOG | Redactado con apoyo de Claude en chat | Revisé cada hecho contra lo que pasó y corregí lo que no coincidía |
 
----
+El código que escribí a mano es poco: ajustes puntuales en los tests. Mi trabajo estuvo en los prompts, las decisiones, las pruebas y en no aceptar lo que no cuadraba.
 
 ## Anexo: prompts usados en la construcción
 
@@ -401,10 +413,11 @@ En celular (375 px) la tabla de listas se desborda y el botón Borrar queda cort
 Ajusta la barra superior para celular. Luego rediseña el front a partir de esta guía de estilo: tema oscuro, botones planos, esquinas de 4 px, sin sombras y un único color de acento para los enlaces.
 ```
 ### 13. Logo y favicon
-```
-Diseña un logo y un favicon para una app de reproducción de música inspirada en Spotify. Sigue la guía visual adjunta y crea un símbolo propio que funcione sobre fondo oscuro (`#121212`), con blanco y azul señal (`#699FFF`). Entrega el logo en PNG transparente y el favicon en SVG e ICO. El símbolo debe reconocerse a 16 × 16 px.
 
 Herramienta: ChatGPT (GPT-6.2 Astra Alto), con el .md de estilo de Refero adjunto como guía visual.
+
+```
+Diseña un logo y un favicon para una app de reproducción de música inspirada en Spotify. Sigue la guía visual adjunta y crea un símbolo propio que funcione sobre fondo oscuro (`#121212`), con blanco y azul señal (`#699FFF`). Entrega el logo en PNG transparente y el favicon en SVG e ICO. El símbolo debe reconocerse a 16 × 16 px.
 ```
 ### 14. Identidad visual
 ```
@@ -413,4 +426,15 @@ Usa el logo y el favicon del archivo adjunto; la app se llama Pulso. Agrega un f
 ### 15. Pantalla de carga y legibilidad
 ```
 Crea una pantalla de carga a pantalla completa mientras se valida la sesión, con el efecto de pulso, el logo y el nombre, de 1,25 segundos y una frase como «Preparando tu escenario». Mantén el fondo animado, pero en las zonas donde se lee o se llena información agrega un panel difuminado para que no se vea tan transparente.
+```
+### 16. Bug de longitud reportada como duplicado
+
+```
+Encontré otro bug probando en Postman: si mando una descripción de 1001 caracteres, el POST responde 409 "Ya existe una lista con el nombre…", pero el GET de ese nombre da 404. La lista no se guarda: la base rechaza el valor por la longitud de la columna y el manejo de DataIntegrityViolationException lo reporta como nombre duplicado.
+
+Arréglalo así:
+- Valida longitudes en el DTO con @Size según las columnas (nombre 255, descripcion 1000, y los campos de canción), con 400 y el mensaje en el mapa de errores.
+- Que solo la violación de la restricción unique del nombre se convierta en 409. Cualquier otro error de integridad no debe decir "ya existe".
+
+No agregues tests, ese lo hago yo.
 ```
