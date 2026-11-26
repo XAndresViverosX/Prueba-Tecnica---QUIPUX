@@ -3,7 +3,14 @@
 **Candidato:** Andrés Felipe Viveros Albán
 **Nivel:** Staff III
 **Fecha:** 26/11/2026
-**Asistente(s) de IA usado(s):** Claude (Claude Code en el editor para generar y refactorizar código; Claude en chat para leer el enunciado, planear la prueba y redactar los prompts base, que después ajusté)
+**Asistente(s) de IA usado(s):**
+- Claude Code: generar y refactorizar código, construir la API y el front.
+- Claude en chat: leer el enunciado, planear la prueba, redactar los prompts base, sugerir casos de prueba, probar el front en el navegador y apoyar la redacción de este AI-LOG. Revisé y ajusté todo antes de usarlo.
+- ChatGPT (GPT-6.2 Astra Alto): el Ejercicio 3 y el diseño del logo y el favicon.
+
+**Otras herramientas:** Cursor (IDE), GitHub Desktop (commits), Postman (pruebas manuales de la API).
+
+**Referencia de diseño:** la guía visual del front la tomé de Refero Styles (https://styles.refero.design/style/35f89ccd-614d-4f8f-9cce-bb94309df237). Copié su archivo .md de estilo y se lo di a Claude Code y a ChatGPT como guía.
 
 ---
 
@@ -14,7 +21,8 @@
 ```
 Refactoriza esta clase a POO: quiero Equipo y Jugador como mínimo, con encapsulamiento y la lógica de los reportes fuera del main. Condición dura: la salida por consola tiene que quedar idéntica, letra por letra. Si ves varias formas de hacerlo dime cuáles y por qué, que yo escojo. Va en refactor-poo/.
 ```
-``` java
+
+```java
 import java.util.*;
 
 public class Equipo {
@@ -48,16 +56,19 @@ public class Equipo {
 Antes de escribir código, Claude me planteó tres decisiones de diseño con alternativas (capturas en `docs/ai-log/`):
 
 1. **¿Dónde va la lógica de los reportes?**
-    ![Captura de las preguntas de Claude](./docs/ai-log/ej1-reportes.png)
+
+   ![Pregunta de Claude sobre los reportes](./docs/ai-log/ej1-reportes.png)
    - Clase `ReporteEquipo` con `basico(Equipo)` y `detallado(Equipo)` (la que recomendó)
    - Métodos `reporteBasico()` / `reporteDetallado()` dentro de `Equipo`
    - Interfaz `Reporte` con `ReporteBasico` y `ReporteDetallado` (patrón Strategy)
 2. **¿Cómo se distingue titular de suplente?**
-    ![Captura de las preguntas de Claude](./docs/ai-log/ej1-titulares.png)
+
+   ![Pregunta de Claude sobre titulares y suplentes](./docs/ai-log/ej1-titulares.png)
    - Dos listas en `Equipo` con `agregarTitular` / `agregarSuplente` (la que recomendó)
    - Enum `Rol { TITULAR, SUPLENTE }` dentro de `Jugador` y una sola lista
 3. **¿Cómo se representa la posición?**
-    ![Captura de las preguntas de Claude](./docs/ai-log/ej1-posicion.png)
+
+   ![Pregunta de Claude sobre la posición](./docs/ai-log/ej1-posicion.png)
    - Enum `Posicion` con etiqueta de texto (la que recomendó)
    - `String`, como en el original
 
@@ -70,7 +81,7 @@ Resultado final que generó:
 - `Main.java`: crea los objetos e imprime
 - `original/Equipo.java`: el código original sin tocar, para comparar
 
-``` java
+```java
 public enum Posicion {
     PORTERO("Portero"),
     DEFENSA("Defensa"),
@@ -96,7 +107,6 @@ public enum Posicion {
 - **Dos listas en `Equipo`.** Así el orden de salida queda igual al original sin tener que filtrar.
 - **Listas de solo lectura en los getters.** Evita que alguien agregue jugadores por fuera de `agregarTitular` / `agregarSuplente`.
 - **Quitar el `split("-")`.** Guardar "Juan-Delantero" en un String y partirlo en tiempo de ejecución era frágil; ahora se crea `new Jugador("Juan", Posicion.DELANTERO)`.
-
 - **Validaciones básicas (nulos y títulos negativos).** No las pedí, Claude las agregó por su cuenta. Las dejé porque no cambian la salida (lo confirmé con la comparación byte a byte de abajo) y evitan crear un equipo o jugador en un estado inválido.
 
 ### ¿Qué rechacé o corregí y por qué?
@@ -107,7 +117,7 @@ public enum Posicion {
 
 ### Cómo verifiqué
 
-Claude dijo que había comparado ambas salidas con `cmp` (179 bytes idénticos). No me quedé con eso: compilé el original en una carpeta aparte, guardé las dos salidas en archivos y las comparé con `Compare-Object`. Usé dos comparaciones. `Compare-Object` compara línea por línea y no mostró diferencias. Como ese comando ignora los saltos de línea, también comparé byte a byte con `fc.exe /b` y el resultado fue "no se han encontrado diferencias". La salida del refactor es idéntica a la del original.
+Claude dijo que había comparado ambas salidas con `cmp` (179 bytes idénticos). No me quedé con eso: compilé el original en una carpeta aparte, guardé las dos salidas en archivos y las comparé de dos formas. `Compare-Object` compara línea por línea y no mostró diferencias. Como ese comando ignora los saltos de línea, también comparé byte a byte con `fc.exe /b` y el resultado fue "no se han encontrado diferencias". La salida del refactor es idéntica a la del original.
 
 En el PDF el texto "Luis-Defensa" trae un carácter extraño en lugar del guion. Si se copia así, el `split("-")` del original no parte la cadena y el programa falla con `ArrayIndexOutOfBoundsException`. El original compiló y corrió sin errores, lo que confirma que la copia en `original/Equipo.java` tiene un guion normal.
 
@@ -157,22 +167,22 @@ La cobertura funcional del contrato es buena: están los códigos que pide el en
 - Seguridad: ningún test valida 401 sin token, 403 cuando un USER intenta crear o borrar, ni token vencido o alterado. Tiene sentido porque se generaron antes de la seguridad, pero es lo más importante que queda sin probar.
 - Flujo completo: no hay una prueba de integración con `@SpringBootTest` que cree, consulte, borre y vuelva a consultar contra la base real. Las del controlador usan el servicio mockeado.
 - Nombres con caracteres especiales: lo probé en Postman. Con tildes ("Canción Ñandú") funciona: 201 y luego GET 200. Con barra no: "AC/DC" se crea con 201, pero `GET /lists/AC%2FDC` responde 400 con una página HTML de Tomcat, porque el servidor rechaza `%2F` en la URL por defecto. Resultado: se puede crear una lista que después no se puede consultar ni borrar, y el error ni siquiera sale en el formato JSON de los demás. Ningún test generado lo detectó.
-- Límites de longitud: la columna `nombre` es varchar(255) y `descripcion` varchar(1000). [PENDIENTE: resultado con 1001 caracteres]
+- Límites de longitud: la columna `nombre` es varchar(255) y `descripcion` varchar(1000). No verifiqué qué pasa si se envía un texto más largo (si responde 400 o termina en 500); queda como caso pendiente.
 - GET /lists sin ninguna lista: debería devolver `[]` con 200.
 
 ### Lo que implementé o corregí yo mismo
 
-**Bug que encontré y corregí.** Probando en Postman, una lista con nombre "AC/DC" se creaba con 201, pero `GET` y `DELETE` de `/lists/AC%2FDC` respondían 400 con una página HTML de Tomcat, porque el servidor rechaza `%2F` en la URL por defecto. La lista quedaba creada y no había forma de consultarla ni borrarla por la API. Ninguno de los 24 tests generados lo detectaba. La corrección fue validar en el POST (`@Pattern` en el DTO) que el nombre no tenga `/` ni `\`, con 400 y el mensaje en el mapa de errores. Le pedí el cambio a la IA y escribí yo el test que lo cubre.
+**Bug que confirmé y corregí.** Revisando qué casos faltaban, probé en Postman nombres con caracteres especiales (la idea de probar con "/" me la sugirió Claude en chat) y confirmé que una lista con nombre "AC/DC" se creaba con 201, pero `GET` y `DELETE` de `/lists/AC%2FDC` respondían 400 con una página HTML de Tomcat, porque el servidor rechaza `%2F` en la URL por defecto. La lista quedaba creada y no había forma de consultarla ni borrarla por la API. Ninguno de los 24 tests generados lo detectaba. La corrección fue validar en el POST (`@Pattern` en el DTO) que el nombre no tenga `/` ni `\`, con 400 y el mensaje en el mapa de errores. El cambio lo hizo Claude Code a partir de mi descripción del bug.
 
-**Tests que agregué** (`PruebasPropiasIntegracionTest`). Son de integración con `@SpringBootTest`: login real, JWT real y base H2 real, sin mocks. Los tests de la IA mockean el servicio o simulan el JWT, así que nunca prueban la seguridad de punta a punta.
+**Tests que agregué** (`PruebasPropiasIntegracionTest`). Son de integración con `@SpringBootTest`: login real, JWT real y base H2 real, sin mocks. Los tests generados mockean el servicio o simulan el JWT, así que nunca prueban la seguridad de punta a punta. Definí los escenarios con apoyo de Claude en chat, que también me dio el código; yo lo adapté al proyecto (contraseñas de prueba, imports de Spring Boot 4) y verifiqué que pasen.
 
-1. `usuarioConRolUserNoPuedeBorrarYLaListaSigueExistiendo`: admin crea una lista y user intenta borrarla → 403. Después compruebo que la lista sigue ahí, porque el código de respuesta solo no garantiza que no se haya borrado nada.
-2. `tokenConRolCambiadoAManoEsRechazado`: tomo el token de user, edito el payload para que diga ADMIN y conservo la firma original → 401, y la lista no se borra. Simula una escalada de privilegios y prueba que la firma HS256 se valida de verdad.
-3. `nombreConBarraSeRechazaYNoQuedaGuardado`: POST con "AC/DC" → 400 con el error en `errores.nombre`, y verifico en el GET que la lista no quedó guardada, que era justo el problema original.
-
-Detalle que encontré al escribir el segundo: si el rol en el token no se llamara exactamente "USER", el `replace` no cambiaría nada y el test pasaría por la razón equivocada (un token sin modificar también funciona). Por eso agregué una aserción que confirma que el payload sí cambió antes de enviarlo.
+1. `usuarioConRolUserNoPuedeBorrarYLaListaSigueExistiendo`: admin crea una lista y user intenta borrarla → 403. Después se comprueba que la lista sigue ahí, porque el código de respuesta solo no garantiza que no se haya borrado nada.
+2. `tokenConRolCambiadoAManoEsRechazado`: se toma el token de user, se edita el payload para que diga ADMIN y se conserva la firma original → 401, y la lista no se borra. Simula una escalada de privilegios y prueba que la firma HS256 se valida de verdad. Incluye una aserción que confirma que el payload sí cambió; sin ella, si el rol no se llamara exactamente "USER", el test pasaría por la razón equivocada.
+3. `nombreConBarraSeRechazaYNoQuedaGuardado`: POST con "AC/DC" → 400 con el error en `errores.nombre`, y se verifica en el GET que la lista no quedó guardada, que era justo el problema original.
 
 Resultado: 27 tests, todos pasan.
+
+---
 
 ## Ejercicio 3 — Revisión crítica de una sugerencia de seguridad
 
@@ -186,11 +196,11 @@ Asistente: ChatGPT [Modelo GPT-6.2 Astra Alto], en un chat nuevo, sin contexto d
 
 ### Respuesta de la IA
 
-![Captura de las preguntas de Claude](./docs/ai-log/ej3-respuesta-gpt.png)
+![Respuesta de ChatGPT](./docs/ai-log/ej3-respuesta-gpt.png)
 
 Para desarrollo local, puedes ejecutar H2 **en memoria**, dentro de tu API. Configuras el usuario y la contraseña en `application.properties`. Cuando la aplicación se detiene, los datos se pierden. [h2database.com](https://h2database.com/html/features.html?utm_source=chatgpt.com)
 
-### 1. Agrega H2 al proyecto
+#### 1. Agrega H2 al proyecto
 
 Si usas **Maven** y tu API ya tiene **Spring Data JPA** o **Spring JDBC**, agrega esta dependencia dentro de `<dependencies>` en tu `pom.xml`. [docs.spring.io](https://docs.spring.io/spring-boot/docs/3.0.x/reference/htmlsingle/?utm_source=chatgpt.com)
 
@@ -204,7 +214,7 @@ Si usas **Maven** y tu API ya tiene **Spring Data JPA** o **Spring JDBC**, agreg
 
 Si tu proyecto solo tiene **Spring Web** y quieres trabajar con `@Entity` y `JpaRepository`, agrega también `org.springframework.boot:spring-boot-starter-data-jpa`. [docs.spring.io](https://docs.spring.io/spring-boot/docs/3.0.x/reference/htmlsingle/?utm_source=chatgpt.com)
 
-### 2. Configura la conexión y las credenciales
+#### 2. Configura la conexión y las credenciales
 
 En `src/main/resources/application.properties`, agrega lo siguiente para tu entorno local. [h2database.com](https://h2database.com/html/features.html?utm_source=chatgpt.com)
 
@@ -218,7 +228,7 @@ spring.h2.console.enabled=true
 
 Con ese ejemplo, **el usuario es `sa` y la contraseña es `clave-local`**. Para usar tus propias credenciales, define las variables de entorno `H2_USER` y `H2_PASSWORD` antes de arrancar la API. Spring usará sus valores en lugar de los predeterminados. [docs.spring.io](https://docs.spring.io/spring-boot/docs/3.0.x/reference/htmlsingle/?utm_source=chatgpt.com)
 
-### 3. Comprueba la conexión
+#### 3. Comprueba la conexión
 
 Si usas **Spring Boot 4** con Spring MVC, agrega también `org.springframework.boot:spring-boot-h2console` al `pom.xml` para habilitar la consola web. En **Spring Boot 3** basta con H2 y la propiedad `spring.h2.console.enabled=true`. Habilita la consola solo en desarrollo. [docs.spring.io](https://docs.spring.io/spring-boot/4.1-SNAPSHOT/reference/data/sql.html?utm_source=chatgpt.com)
 
@@ -242,7 +252,7 @@ La respuesta no es mala: sugiere variables de entorno y dice que la consola es s
 4. **Ignora Spring Security.** Con Security en el proyecto, la consola no funciona tal cual: hay que permitir la ruta, relajar `frameOptions` y excluirla de CSRF. Como no lo explica, lo típico es que el desarrollador desactive CSRF y `frameOptions` para toda la aplicación o deje `permitAll` global para "que funcione".
 5. **Usa `sa`, el administrador de la base, como usuario de la aplicación.** Con H2 en memoria el riesgo es bajo, pero el hábito pasa igual a la base de producción.
 6. **No explica `web-allow-others`.** Por defecto la consola solo acepta conexiones desde localhost, que es lo correcto, pero no lo dice. Si alguien la corre en Docker y no puede entrar, lo primero que va a hacer es ponerlo en `true`.
-7. **Fuentes mezcladas.** Cita documentación de Spring Boot 3.0.x y de una versión 4.1-SNAPSHOT (que no es estable) en la misma respuesta. Lo de `spring-boot-h2console` para Boot 4 lo verifiqué contra mi proyecto y es correcto, pero la fuente no era confiable para asegurarlo.
+7. **Fuentes mezcladas.** Cita documentación de Spring Boot 3.0.x y de una versión 4.1-SNAPSHOT (que no es estable) en la misma respuesta. Lo de `spring-boot-h2console` para Boot 4 coincide con lo que usa mi proyecto, pero la fuente no era confiable para asegurarlo.
 
 ### Decisiones tomadas
 
@@ -256,29 +266,35 @@ Cómo lo corregiría, y lo que ya quedó así en mi proyecto:
 - **`spring.jpa.open-in-view=false`:** lo dejó la IA y lo acepto. Con eso, Hibernate no puede hacer consultas escondidas mientras se arma la respuesta JSON, y cualquier carga perezosa olvidada falla en desarrollo en vez de convertirse en un N+1 silencioso.
 - **En producción no usaría H2.** Pondría una base real (PostgreSQL, por ejemplo) con credenciales inyectadas por el entorno de despliegue.
 
-### Decisiones tomadas
-
 ---
 
 ## Construcción de la API y el front: decisiones y correcciones a la IA
 
+### API
+
 - Versión: pedí Spring Boot 3 y la IA me avisó que la 3.5 ya no tiene soporte gratuito (desde el 30/06/2026). Acepté subir a 4.2.0 porque el proyecto todavía no tenía código.
-- N+1 en GET /lists: la IA solo puso JOIN FETCH en el GET por nombre. Le pedí agregarlo también al listado general, porque si no se hace una consulta de canciones por cada lista. Lo verifiqué con el log SQL: una sola consulta.
-- Condición de carrera en el 409: la propuesta validaba duplicados solo con `existsByNombre`. Si llegan dos POST iguales al mismo tiempo, los dos pasan la validación. Pedí además una restricción `unique` en la columna y que esa violación también responda 409.
-- `@OrderColumn` mal usado: la IA lo puso en una relación con `mappedBy`, Hibernate lo advirtió en el log (HHH160246) y generaba un UPDATE extra por canción. La IA lo había presentado como un costo sin importancia. Lo cambié a `@OrderBy("id")`.
-- Procesos colgados: la IA dejó una instancia de la API corriendo (en el 8099) después de sus pruebas y tuve que detenerla. Aparte, en mi equipo el 8080 lo ocupa otro servicio (AgentService), así que corro la API con `--server.port=8081`. El proyecto sigue en 8080 por defecto.
-- Seguridad JWT: pedí usar el soporte de Spring (oauth2-resource-server con Nimbus, HS256) en vez de jjwt con un filtro escrito a mano, para no reimplementar validación de tokens. El secreto y las contraseñas salen de variables de entorno y la app no arranca si faltan.
+- N+1 y condición de carrera: mi prompt solo pedía JOIN FETCH en el GET por nombre y que un nombre repetido diera 409. La IA, sin que se lo pidiera, puso JOIN FETCH también en GET /lists y protegió el 409 con una restricción `unique` en la columna (además de `existsByNombre`), convirtiendo la violación de unicidad en 409. Lo revisé: confirmé en el log SQL que GET /lists hace una sola consulta y entiendo por qué la validación previa sola no basta si llegan dos POST iguales al mismo tiempo.
+- `@OrderColumn` mal usado: la IA lo puso en una relación con `mappedBy`, Hibernate lo advirtió en el log (HHH160246) y generaba un UPDATE extra por canción. La IA lo había presentado como un costo sin importancia. Le pedí cambiarlo a `@OrderBy("id")`.
+- Procesos colgados: la IA dejó una instancia de la API corriendo en el 8099 después de sus pruebas; ella misma la encontró y la detuvo más adelante. Aparte, en mi equipo el 8080 lo ocupa otro servicio (AgentService), así que corro la API con `--server.port=8081`. El proyecto sigue en 8080 por defecto.
+- Seguridad JWT: pedí usar el soporte de Spring (oauth2-resource-server con Nimbus, HS256) en vez de una librería aparte con un filtro escrito a mano, para no reimplementar la validación de tokens. El secreto y las contraseñas salen de variables de entorno y la app no arranca si faltan.
 - La IA sobrescribió el `toString()` de `LoginRequest` para que la contraseña no termine en un log. No se lo pedí y lo acepté: un `record` imprime todos sus campos por defecto.
 - CSRF desactivado: lo acepté porque el token viaja en el header `Authorization` y no hay cookies ni sesión. Si el token pasara a una cookie, habría que volver a activarlo.
 - Con `denyAll`, una ruta mal escrita como `/list` responde 403 en vez de 404. Lo noté probando en Postman. Es más seguro (no revela qué rutas existen), pero confunde al depurar.
 - Spring Security 7 publica solo el endpoint `/.well-known/oauth-protected-resource`. No lo pedí; la IA lo descubrió en las pruebas. Es metadata pública del RFC 9728 y lo dejé.
-- Login con token vencido: si una petición a /auth/login lleva un Bearer inválido, Spring responde 401 antes de llegar al endpoint, aunque la ruta sea pública. Lo encontré en Postman porque el login heredaba el token de la colección. Lo tengo en cuenta para el front: el interceptor no debe enviar el token a /auth/login.
+- Login con token vencido: me pasó en Postman que el login heredaba el token de la colección y respondía 401. La causa: si una petición a /auth/login lleva un Bearer inválido, Spring la rechaza antes de llegar al endpoint, aunque la ruta sea pública. Lo tuve en cuenta para el front: el interceptor no envía el token a /auth/login.
+
+### Front
 
 - Versión de Angular: la IA propuso que actualizara Node para usar Angular 22.3, que pide Node 24.15 o más reciente. Me quedé en Angular 21 (LTS), que funciona con mi Node 24.14. La prueba la tiene que poder ejecutar quien la revise, y exigir una versión de Node más nueva lo complica sin aportarle nada a este proyecto. En el backend sí subí a Spring Boot 4.2 porque la 3.5 ya no tenía soporte; aquí la 21 sí lo tiene.
-- Estructura del front: acepté la propuesta de `core/` para lo que usa toda la app (sesión, interceptor, guards, modelos) y `features/` con una carpeta por pantalla.
+- Estructura: acepté la propuesta de `core/` para lo que usa toda la app (sesión, interceptor, guards, modelos) y `features/` con una carpeta por pantalla.
 - Confirmación de borrado: acepté un diálogo propio con `<dialog>` nativo en vez de `confirm()` del navegador, que bloquea la página y no sigue el estilo de la app.
-- Front probado en el navegador como ADMIN y como USER: creación con canciones, 409 junto al campo, validación de "/" antes de enviar, borrado con confirmación, guard de /nueva-lista para USER y un DELETE forzado con token de USER (403, la lista no se borró). Encontré que en celular la tabla se salía de la pantalla y pedí mostrar tarjetas en pantallas pequeñas.
-- El rol que muestra el front sale de leer el JWT sin verificar la firma. Lo acepté porque solo decide qué botones mostrar; quien autoriza de verdad es la API, y lo comprobé con el DELETE forzado.
+- Pruebas en el navegador: Claude en chat recorrió el front en el navegador de mi equipo como ADMIN y como USER: creación con canciones, 409 junto al campo, validación de "/" antes de enviar, borrado con confirmación, guard de /nueva-lista para USER y un DELETE forzado con token de USER (403, la lista no se borró). En esa revisión apareció que en celular la tabla se salía de la pantalla, y pedí mostrar tarjetas en pantallas pequeñas.
+- El rol que muestra el front sale de leer el JWT sin verificar la firma. Lo acepté porque solo decide qué botones mostrar; quien autoriza de verdad es la API, como se comprobó con el DELETE forzado.
+- Rediseño visual: le di a Claude Code la guía de estilo de Refero (ver encabezado). Acepté tres desviaciones que la IA propuso frente a esa guía.
+
+### Alcance
+
+- El contrato no tiene endpoint para agregar canciones a una lista existente y no lo agregué. Queda anotado en el README como mejora futura.
 
 ---
 
@@ -287,9 +303,114 @@ Cómo lo corregiría, y lo que ya quedó así en mi proyecto:
 ### ¿Dónde falló, alucinó o se equivocó la IA durante esta prueba?
 
 - Usó `@OrderColumn` en una relación bidireccional, que Hibernate no recomienda, y me dijo que el UPDATE extra no importaba en vez de reconocer el problema. Lo vi por el warning en el log, no porque la IA lo dijera.
-- Dejó pasar el N+1 en el listado general y la condición de carrera del 409. Las dos las tuve que pedir yo.
-- No validó qué caracteres puede tener el nombre de una lista. Con "AC/DC" se crea un recurso que la misma API después no puede consultar ni borrar.
+- No validó qué caracteres puede tener el nombre de una lista. Con "AC/DC" se creaba un recurso que la misma API después no podía consultar ni borrar.
+- Dejó procesos de la API corriendo después de probar, lo que me ocupó puertos.
+- Claude en chat redactó una primera versión de este AI-LOG que me atribuía cambios que en realidad hizo la IA por su cuenta (el JOIN FETCH del listado y la restricción `unique`). Claude Code lo detectó comparando con el historial y lo corregí. Me quedó la lección de verificar también lo que la IA escribe sobre la IA.
 
 ### ¿Qué parte del trabajo NO delegarías a la IA y por qué?
 
+[REVISA Y AJUSTA CON TUS PALABRAS]
+
+- **Las decisiones.** Versión de Spring Boot y de Angular, JWT con el soporte de Spring, qué queda fuera del alcance. La IA propone opciones, pero el que responde por el resultado soy yo, y cada opción tiene costos que dependen del contexto (quién va a ejecutar la prueba, cuánto tiempo hay).
+- **La verificación.** No acepté "la salida es idéntica" ni "las pruebas pasan" sin correrlo yo. Varias cosas que la IA presentó como bien (el `@OrderColumn`) solo se vieron leyendo el log.
+- **La seguridad.** Qué rutas quedan abiertas, cómo se manejan los secretos y qué pasa si falta una variable. El ejercicio 3 muestra que una respuesta que suena correcta puede dejar una contraseña conocida y una consola expuesta.
+- **Este registro.** La honestidad sobre qué hizo la IA y qué hice yo no se puede delegar, como mostró la corrección de arriba.
+
 ### Autoría: qué porcentaje/partes fueron asistidas por IA vs. escritas a mano
+
+[REVISA LOS PORCENTAJES]
+
+- **Código:** casi todo (alrededor del 90 %) lo generó Claude Code a partir de mis prompts. Lo mío fue definir el contrato, las decisiones de diseño y seguridad, pedir correcciones y adaptar los tests propios.
+- **Tests propios:** escenarios definidos con apoyo de Claude en chat, que dio el código; yo lo adapté y verifiqué.
+- **Pruebas manuales:** Postman (contrato, seguridad, caracteres especiales) las hice yo; la revisión del front en el navegador la hizo Claude en chat.
+- **Este AI-LOG:** redactado con apoyo de Claude en chat; los hechos, decisiones y verificaciones los revisé contra lo que pasó.
+- **Ejercicio 3:** la respuesta es de ChatGPT; la crítica la armé con apoyo de Claude en chat y la contrasté con mi proyecto.
+
+---
+
+## Anexo: prompts usados en la construcción
+
+Los prompts de los ejercicios 1, 2 y 3 están textuales en su sección. Los de este anexo son los demás que le di a Claude Code, en orden. Los redacté de nuevo con ayuda de la IA para que se lean claros y sin errores de ortografía; no son copia textual, pero conservan lo que pedí en cada uno. Las confirmaciones cortas (por ejemplo, aprobar un commit) no están incluidas.
+
+### 1. Estructura del repositorio
+```
+Voy a presentar una prueba técnica. Crea un repositorio con esta estructura: api/ (Spring Boot 3, Maven, Java 21), web/ (Angular), refactor-poo/, postman/, y en la raíz README.md y AI-LOG.md vacíos. Solo el esqueleto, sin implementación.
+```
+### 2. Exclusiones del repositorio
+```
+Excluye del repositorio los PDF del enunciado.
+```
+### 3. Refactor POO
+
+Ver Ejercicio 1.
+
+### 4. Verificación del refactor
+```
+Comparé la salida del original y la del refactor con Compare-Object y no hubo diferencias. ¿Es una comparación válida? Confirma que sea fiel al código original.
+```
+### 5. Archivos de prueba
+```
+Agrega al .gitignore los compilados y las salidas que generé al probar.
+```
+### 6. API REST
+
+Ver Ejercicio 2.
+
+### 7. Corrección de JPA
+```
+El log muestra el warning HHH160246: @OrderColumn no debe usarse en una relación con mappedBy, y por eso aparecen UPDATE extra. Cámbialo por @OrderBy("id") y elimina la columna posicion. Corre los tests y confirma que el warning desaparece.
+```
+### 8. Seguridad con JWT
+```
+Implementa autenticación con JWT usando el soporte nativo de Spring (oauth2-resource-server con NimbusJwtEncoder/NimbusJwtDecoder y HS256), sin librerías adicionales ni filtros propios. Reemplaza el SecurityConfig temporal.
+
+- POST /auth/login devuelve un token que expira en una hora.
+- Dos usuarios en memoria con BCrypt: USER (solo lectura) y ADMIN (acceso total).
+- El secreto y las contraseñas vienen de variables de entorno; sin el secreto, la aplicación no arranca.
+- Sesión stateless; si desactivas CSRF, justifica por qué aplica.
+- 401 y 403 en JSON, con el mismo formato que los demás errores.
+- Consola H2 solo en el perfil dev.
+- Que los errores de autenticación y de acceso no terminen en 500.
+- Ajusta los tests existentes sin agregar tests de seguridad; esos los escribo yo.
+- Si levantas la API para probar, apágala al terminar.
+
+Al final, explícame qué quedó abierto y por qué, y qué variables de entorno necesito.
+```
+### 9. Bug de nombres con barra
+```
+Al crear una lista llamada "AC/DC" el POST responde 201, pero el GET y el DELETE de /lists/AC%2FDC responden 400 con el HTML de Tomcat, porque el servidor rechaza %2F. La lista queda creada y no se puede consultar ni borrar. Valida en el POST que el nombre no contenga / ni \, con 400 y un mensaje claro en el mapa de errores. No agregues tests; ese lo escribo yo.
+```
+### 10. Frontend en Angular
+```
+Implementa el front en web/ con Angular (versión estable más reciente, componentes standalone), sin librerías de UI y con CSS propio, sencillo y ordenado. Pantallas: login contra POST /auth/login, tabla de listas con detalle de canciones al hacer clic, formulario de creación que permita agregar y quitar canciones, y borrado con confirmación. Reglas:
+
+- Token en sessionStorage. Un interceptor lo envía en cada petición, excepto al login.
+- Ante un 401, cerrar sesión y volver al login; ante un 403, informar que no hay permisos.
+- Ocultar crear y borrar para el rol USER.
+- Mostrar los errores del campo errores junto a cada campo.
+- Sin CORS en el backend: proxy de Angular con destino API_URL, o http://localhost:8080 si no está definida.
+
+Muéstrame la estructura de carpetas antes de escribir código.
+```
+### 11. Ajuste para celular
+```
+En celular (375 px) la tabla de listas se desborda y el botón Borrar queda cortado. En pantallas pequeñas, muestra cada lista como una tarjeta (nombre, descripción, número de canciones y botón al final) y evita que el título y el botón Nueva lista se vean apretados. No cambies nada más.
+```
+### 12. Barra superior y rediseño
+```
+Ajusta la barra superior para celular. Luego rediseña el front a partir de esta guía de estilo: tema oscuro, botones planos, esquinas de 4 px, sin sombras y un único color de acento para los enlaces.
+```
+### 13. Logo y favicon
+```
+Diseña un logo y un favicon para una app de reproducción de música inspirada en Spotify. Sigue la guía visual adjunta y crea un símbolo propio que funcione sobre fondo oscuro (`#121212`), con blanco y azul señal (`#699FFF`). Entrega el logo en PNG transparente y el favicon en SVG e ICO. El símbolo debe reconocerse a 16 × 16 px.
+
+Herramienta: ChatGPT (GPT-6.2 Astra Alto), con el .md de estilo de Refero adjunto como guía visual.
+```
+### 14. Identidad visual
+```
+Usa el logo y el favicon del archivo adjunto; la app se llama Pulso. Agrega un fondo animado con GSAP. Mejora la barra superior con un avatar y un menú desplegable de opciones. Permite cambiar entre modo claro y oscuro con un efecto de transición.
+```
+### 15. Pantalla de carga y legibilidad
+```
+Crea una pantalla de carga a pantalla completa mientras se valida la sesión, con el efecto de pulso, el logo y el nombre, de 1,25 segundos y una frase como «Preparando tu escenario». Mantén el fondo animado, pero en las zonas donde se lee o se llena información agrega un panel difuminado para que no se vea tan transparente.
+```
