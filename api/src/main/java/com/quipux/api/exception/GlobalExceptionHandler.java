@@ -7,6 +7,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -34,6 +38,28 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(ListaDuplicadaException.class)
     public ProblemDetail manejarDuplicada(ListaDuplicadaException ex) {
         return problema(HttpStatus.CONFLICT, "Lista duplicada", ex.getMessage());
+    }
+
+    /**
+     * 401. Llega aquí tanto desde el login (credenciales incorrectas) como desde
+     * el entry point de la cadena de seguridad (sin token, token inválido o expirado).
+     * Va antes del manejador genérico para que no termine en 500.
+     */
+    @ExceptionHandler(AuthenticationException.class)
+    public ProblemDetail manejarAutenticacion(AuthenticationException ex) {
+        String detalle = switch (ex) {
+            case BadCredentialsException e -> "Usuario o contraseña incorrectos";
+            case OAuth2AuthenticationException e -> "El token es inválido o expiró";
+            default -> "Se requiere autenticación";
+        };
+        return problema(HttpStatus.UNAUTHORIZED, "No autenticado", detalle);
+    }
+
+    /** 403: autenticado pero sin el rol necesario. */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ProblemDetail manejarAccesoDenegado(AccessDeniedException ex) {
+        return problema(HttpStatus.FORBIDDEN, "Acceso denegado",
+                "No tiene permisos para realizar esta operación");
     }
 
     @ExceptionHandler(Exception.class)

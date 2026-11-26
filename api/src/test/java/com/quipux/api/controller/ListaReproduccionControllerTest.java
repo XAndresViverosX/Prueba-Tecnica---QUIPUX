@@ -10,9 +10,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.util.List;
 
@@ -23,6 +26,7 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -32,6 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(ListaReproduccionController.class)
 @Import(SecurityConfig.class)
+@ActiveProfiles("test")
 class ListaReproduccionControllerTest {
 
     private static final String LISTA_JSON = """
@@ -48,6 +53,16 @@ class ListaReproduccionControllerTest {
             "Lista 1", "Lista de canciones de Spotify",
             List.of(new CancionDto("Song", "Artista", "Album", "1999", "Rock")));
 
+    /** Token de un usuario con rol USER (solo lectura). */
+    private static RequestPostProcessor comoUser() {
+        return jwt().authorities(new SimpleGrantedAuthority("ROLE_USER"));
+    }
+
+    /** Token de un usuario con rol ADMIN (lectura y escritura). */
+    private static RequestPostProcessor comoAdmin() {
+        return jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"));
+    }
+
     @Autowired
     private MockMvc mvc;
 
@@ -58,7 +73,7 @@ class ListaReproduccionControllerTest {
     void postCreaYDevuelve201ConLocationYBody() throws Exception {
         when(service.crear(LISTA)).thenReturn(LISTA);
 
-        mvc.perform(post("/lists").contentType(MediaType.APPLICATION_JSON).content(LISTA_JSON))
+        mvc.perform(post("/lists").contentType(MediaType.APPLICATION_JSON).content(LISTA_JSON).with(comoAdmin()))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", endsWith("/lists/Lista%201")))
                 .andExpect(jsonPath("$.nombre").value("Lista 1"))
@@ -70,7 +85,7 @@ class ListaReproduccionControllerTest {
     @Test
     void postConNombreNullDevuelve400() throws Exception {
         mvc.perform(post("/lists").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"nombre\": null, \"descripcion\": \"x\"}"))
+                        .content("{\"nombre\": null, \"descripcion\": \"x\"}").with(comoAdmin()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errores.nombre").exists());
         verify(service, never()).crear(any());
@@ -79,7 +94,7 @@ class ListaReproduccionControllerTest {
     @Test
     void postConNombreVacioDevuelve400() throws Exception {
         mvc.perform(post("/lists").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"nombre\": \"   \"}"))
+                        .content("{\"nombre\": \"   \"}").with(comoAdmin()))
                 .andExpect(status().isBadRequest());
         verify(service, never()).crear(any());
     }
@@ -87,14 +102,14 @@ class ListaReproduccionControllerTest {
     @Test
     void postConCancionNullDevuelve400() throws Exception {
         mvc.perform(post("/lists").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"nombre\": \"Lista 1\", \"canciones\": [null]}"))
+                        .content("{\"nombre\": \"Lista 1\", \"canciones\": [null]}").with(comoAdmin()))
                 .andExpect(status().isBadRequest());
         verify(service, never()).crear(any());
     }
 
     @Test
     void postConJsonMalFormadoDevuelve400() throws Exception {
-        mvc.perform(post("/lists").contentType(MediaType.APPLICATION_JSON).content("{nombre"))
+        mvc.perform(post("/lists").contentType(MediaType.APPLICATION_JSON).content("{nombre").with(comoAdmin()))
                 .andExpect(status().isBadRequest());
     }
 
@@ -102,7 +117,7 @@ class ListaReproduccionControllerTest {
     void postConNombreRepetidoDevuelve409() throws Exception {
         when(service.crear(any())).thenThrow(new ListaDuplicadaException("Lista 1"));
 
-        mvc.perform(post("/lists").contentType(MediaType.APPLICATION_JSON).content(LISTA_JSON))
+        mvc.perform(post("/lists").contentType(MediaType.APPLICATION_JSON).content(LISTA_JSON).with(comoAdmin()))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.status").value(409));
     }
@@ -111,7 +126,7 @@ class ListaReproduccionControllerTest {
     void getDevuelveTodasLasListas() throws Exception {
         when(service.listar()).thenReturn(List.of(LISTA));
 
-        mvc.perform(get("/lists"))
+        mvc.perform(get("/lists").with(comoUser()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].nombre").value("Lista 1"));
@@ -121,7 +136,7 @@ class ListaReproduccionControllerTest {
     void getPorNombreDevuelveLaLista() throws Exception {
         when(service.obtener("Lista 1")).thenReturn(LISTA);
 
-        mvc.perform(get("/lists/{listName}", "Lista 1"))
+        mvc.perform(get("/lists/{listName}", "Lista 1").with(comoUser()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nombre").value("Lista 1"))
                 .andExpect(jsonPath("$.canciones", hasSize(1)));
@@ -131,14 +146,14 @@ class ListaReproduccionControllerTest {
     void getPorNombreInexistenteDevuelve404() throws Exception {
         when(service.obtener("X")).thenThrow(new ListaNoEncontradaException("X"));
 
-        mvc.perform(get("/lists/{listName}", "X"))
+        mvc.perform(get("/lists/{listName}", "X").with(comoUser()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
     }
 
     @Test
     void deleteDevuelve204() throws Exception {
-        mvc.perform(delete("/lists/{listName}", "Lista 1"))
+        mvc.perform(delete("/lists/{listName}", "Lista 1").with(comoAdmin()))
                 .andExpect(status().isNoContent());
         verify(service).eliminar("Lista 1");
     }
@@ -147,7 +162,7 @@ class ListaReproduccionControllerTest {
     void deleteInexistenteDevuelve404() throws Exception {
         doThrow(new ListaNoEncontradaException("X")).when(service).eliminar("X");
 
-        mvc.perform(delete("/lists/{listName}", "X"))
+        mvc.perform(delete("/lists/{listName}", "X").with(comoAdmin()))
                 .andExpect(status().isNotFound());
     }
 }
