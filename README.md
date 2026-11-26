@@ -29,6 +29,7 @@
 | [`refactor-poo/`](refactor-poo) | Ejercicio de refactorización a POO. `original/` tiene el código del enunciado y `src/` la versión refactorizada, con salida idéntica. |
 | [`postman/`](postman) | Colección de Postman para probar la API. |
 | [`AI-LOG.md`](AI-LOG.md) | Bitácora del uso de IA: prompts, qué se aceptó, qué se corrigió y cómo se verificó. |
+| [`TEORICA.md`](TEORICA.md) | Respuestas de la prueba teórica, hechas sin asistencia de IA. |
 
 ### Estructura de la API
 
@@ -275,8 +276,8 @@ En `postman/` está la colección para probar la API:
 
 1. Importa en Postman los archivos de la carpeta `postman/`.
 2. Ajusta la URL base si la API no corre en `http://localhost:8080`.
-3. Ejecuta primero el login con `admin` o `user` y la contraseña que definiste en las variables de entorno.
-4. El resto de peticiones usan el token como `Bearer`.
+3. Ejecuta primero el login con `admin` o `user` y la contraseña que definiste en las variables de entorno. El login guarda el token en una variable de la colección.
+4. El resto de peticiones usan ese token como `Bearer`, heredado de la colección.
 
 > La petición de login no debe enviar el token heredado de la colección. Si va un token vencido, Spring responde `401` antes de llegar al endpoint, aunque la ruta sea pública.
 
@@ -290,6 +291,7 @@ Otras decisiones y límites conocidos:
 
 - **Base de datos en memoria:** H2, como sugiere el enunciado. Los datos se pierden al reiniciar.
 - **Nombres de lista:** no pueden contener `/` ni `\`, porque el nombre viaja en la URL y Tomcat rechaza `%2F` y `%5C`. Sin esta regla se podía crear una lista que después no se podía consultar ni borrar.
+- **Longitudes:** nombre hasta 255 caracteres, descripción hasta 1000 y cada campo de canción hasta 255. Si se pasan, la API responde `400` con el error por campo.
 - **Usuarios fijos:** son dos usuarios en memoria, sin registro ni gestión de usuarios. No hay *refresh token*: al vencer el token hay que volver a iniciar sesión.
 - **Rutas no definidas:** responden `403` en lugar de `404`, porque la configuración de seguridad niega por defecto todo lo que no está declarado.
 - **CORS:** no está habilitado. En desarrollo el front usa el proxy de Angular; para un despliegue con front y API en orígenes distintos habría que configurarlo.
@@ -298,19 +300,24 @@ Otras decisiones y límites conocidos:
 
 ## Autoría IA
 
-Esta prueba se desarrolló con un asistente de IA de programación. El detalle completo (prompts, qué se aceptó, qué se rechazó o corrigió y cómo se verificó) está en [`AI-LOG.md`](AI-LOG.md).
+Usé IA durante toda la prueba, salvo en la prueba teórica. El detalle de cada interacción (prompts, qué acepté, qué rechacé o corregí y cómo lo verifiqué) está en [`AI-LOG.md`](AI-LOG.md).
 
-**Asistido por IA, con requisitos, revisión y verificación del autor:**
+**Herramientas:** Claude Code para el código, Claude en chat para planear, sugerir casos de prueba y redactar documentación, y ChatGPT para el ejercicio 3 y el logo. La guía visual del front es de [Refero Styles](https://styles.refero.design/style/35f89ccd-614d-4f8f-9cce-bb94309df237).
 
-- Esqueleto del repositorio y configuración inicial de los proyectos.
-- Refactor POO, a partir de las alternativas de diseño que propuso la IA y que elegí yo.
-- API: entidades, servicio, controladores, manejo de errores, seguridad con JWT y los 24 tests unitarios, de controlador y de repositorio.
-- Front: pantallas, interceptor, guards, estilos, tema claro/oscuro, fondo animado y pantalla de carga.
+**Generado por IA, con mis requisitos y mi revisión:**
 
-**Hecho o decidido por el autor:**
+- Casi todo el código: refactor POO, API, seguridad con JWT, los 24 tests generados y el front completo.
+- El código de los 4 tests de `PruebasPropiasIntegracionTest`, que me dio Claude en chat y que adapté al proyecto (contraseñas de prueba, imports de Spring Boot 4).
+- Las correcciones de los dos bugs que encontré, a partir de mi descripción.
+- El logo y el favicon.
+- La redacción de este README y del AI-LOG, que revisé contra lo que pasó.
 
-- Requisitos y decisiones de diseño de cada parte: contrato, entidades, manejo de errores, seguridad, estructura de paquetes y carpetas, versiones.
-- Revisión del código generado y correcciones pedidas a la IA, documentadas en el AI-LOG.
-- Pruebas manuales en Postman y en el navegador, incluido el hallazgo del bug de nombres con `/` (`AC/DC`).
-- Los 4 tests de integración de `PruebasPropiasIntegracionTest`.
-- La bitácora `AI-LOG.md`.
+**Hecho o decidido por mí:**
+
+- El contrato y las reglas de cada prompt, y las decisiones de diseño, seguridad y versiones (por ejemplo, Spring Boot 4.2 pero Angular 21, para que la prueba corra con la versión de Node de quien la revise).
+- Las pruebas manuales en Postman: contrato, seguridad, caracteres especiales y longitudes.
+- Dos bugs encontrados en esas pruebas: listas con `/` en el nombre que no se podían consultar ni borrar, y textos demasiado largos que la API reportaba como "nombre duplicado" sin haber guardado nada.
+- La revisión de lo que generó la IA y las correcciones que pedí, documentadas en el AI-LOG.
+- La prueba teórica, sin asistencia de IA.
+
+El código escrito a mano es poco: ajustes puntuales en los tests. Mi trabajo estuvo en dirigir a la IA, probar y no aceptar lo que no cuadraba.
