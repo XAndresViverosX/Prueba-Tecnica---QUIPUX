@@ -1,0 +1,10 @@
+# IDEs
+.idea/
+*.iml
+
+# SO
+.DS_Store
+Thumbs.db
+
+# Enunciados de la prueba
+*.pdf
