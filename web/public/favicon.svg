@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Pulso</title>
+  <g fill="#699fff">
+    <path d="M3 48 15 19h14L17 48Z"/>
+    <path d="M18 53 36 10h14L32 53Z"/>
+    <path d="M38 48 46 30h15l-9 18Z"/>
+  </g>
+</svg>

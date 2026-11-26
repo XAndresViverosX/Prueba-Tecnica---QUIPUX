@@ -1,13 +1,84 @@
 <header class="barra">
   <div class="barra-contenido">
-    <a routerLink="/listas" class="marca">🎵 Listas<span class="marca-resto"> de reproducción</span></a>
+    <a routerLink="/listas" class="marca" aria-label="Pulso, ir a las listas">
+      <app-logo [tamano]="22" />
+    </a>
 
-    <div class="sesion">
-      <span>{{ auth.usuario() }}</span>
-      <span class="badge">{{ auth.esAdmin() ? 'ADMIN' : 'USER' }}</span>
-      <button type="button" class="btn btn-fantasma" (click)="cerrarSesion()">
-        Cerrar sesión
-      </button>
+    <nav class="navegacion" aria-label="Principal">
+      <a routerLink="/listas" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">Listas</a>
+      @if (auth.esAdmin()) {
+        <a routerLink="/nueva-lista" routerLinkActive="activo">Nueva lista</a>
+      }
+    </nav>
+
+    <div class="acciones">
+      <app-boton-tema />
+
+      <div class="usuario">
+        <button type="button" class="boton-avatar" (click)="alternarMenu()"
+                aria-haspopup="menu" [attr.aria-expanded]="menuAbierto()" aria-controls="menu-usuario">
+          <span class="avatar" aria-hidden="true">{{ inicial() }}</span>
+          <span class="nombre-usuario">{{ auth.usuario() }}</span>
+          <svg class="chevron" [class.girado]="menuAbierto()" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+          <span class="sr-only">Menú de usuario</span>
+        </button>
+
+        @if (menuAbierto()) {
+          <div class="menu" id="menu-usuario" role="menu" aria-label="Menú de usuario" (keydown)="moverFoco($event)">
+            <div class="menu-cabecera">
+              <span class="avatar avatar-grande" aria-hidden="true">{{ inicial() }}</span>
+              <div>
+                <strong>{{ auth.usuario() }}</strong>
+                <span class="texto-suave rol">{{ rol() }}</span>
+              </div>
+            </div>
+
+            <div class="separador" role="separator"></div>
+
+            <a role="menuitem" routerLink="/listas" class="opcion" (click)="cerrarMenu()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 6h16M4 12h16M4 18h10" />
+              </svg>
+              Mis listas
+            </a>
+            @if (auth.esAdmin()) {
+              <a role="menuitem" routerLink="/nueva-lista" class="opcion" (click)="cerrarMenu()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                Nueva lista
+              </a>
+            }
+
+            <button type="button" role="menuitem" class="opcion" (click)="cambiarTema($event)">
+              @if (tema.tema() === 'oscuro') {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                </svg>
+                Modo claro
+              } @else {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+                </svg>
+                Modo oscuro
+              }
+            </button>
+
+            <div class="separador" role="separator"></div>
+
+            <button type="button" role="menuitem" class="opcion opcion-salir" (click)="cerrarSesion()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+              </svg>
+              Cerrar sesión
+            </button>
+          </div>
+        }
+      </div>
     </div>
   </div>
 </header>

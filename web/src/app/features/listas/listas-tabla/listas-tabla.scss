@@ -4,18 +4,18 @@
   gap: var(--spacing-12);
 
   a {
-    color: var(--color-white);
+    color: var(--color-texto);
     font-weight: 600;
   }
 }
 
 .tabla-listas tbody tr:hover .celda-nombre a {
-  color: var(--color-signal-blue);
+  color: var(--color-enlace);
 }
 
 .vacio {
   padding: var(--spacing-32) 0;
-  border-top: 1px solid var(--color-graphite);
+  border-top: 1px solid var(--color-borde);
   font-size: var(--text-body);
 }
 
@@ -46,11 +46,11 @@
       flex-direction: column;
       gap: var(--spacing-4);
       padding: var(--spacing-16);
-      background: var(--color-graphite);
+      background: var(--color-superficie);
     }
 
     tbody tr.fila-clicable:hover {
-      background: #3a3a3a;
+      background: var(--color-superficie-hover);
     }
 
     td {
@@ -64,7 +64,7 @@
     }
 
     .portada {
-      background: var(--color-obsidian);
+      background: var(--color-fondo);
     }
 
     .columna-acciones {

@@ -1,21 +1,20 @@
 /* ==========================================================================
-   Estilos globales — tema oscuro
-   Lienzo casi negro, superficies en escala de grises, botones planos blancos
-   y un único azul de acento reservado a los enlaces. Sin sombras ni degradados.
+   Estilos globales de Pulso
+   Tema oscuro por defecto y tema claro con [data-tema="claro"] en <html>.
+   Los componentes usan solo los tokens semánticos (--color-texto, etc.),
+   nunca la paleta directa, para que ambos temas funcionen sin tocarlos.
    ========================================================================== */
 
 :root {
-  /* --- Paleta --- */
-  --color-obsidian: #121212;
-  --color-graphite: #303030;
-  --color-mid-gray: #666666;
-  --color-fog: #999999;
-  --color-silver: #cccccc;
-  --color-white: #ffffff;
-  --color-signal-blue: #699fff;
-  /* Único color fuera de la escala de grises además del azul: solo para
-     acciones destructivas y errores, que necesitan distinguirse. */
-  --color-alerta: #ff6b6b;
+  /* --- Paleta base --- */
+  --obsidian: #121212;
+  --graphite: #303030;
+  --mid-gray: #666666;
+  --fog: #999999;
+  --silver: #cccccc;
+  --bone: #f2f2f2;
+  --white: #ffffff;
+  --signal-blue: #699fff;
 
   /* --- Tipografía --- */
   --fuente: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -39,18 +38,83 @@
 
   /* --- Formas --- */
   --radio: 4px;
-  --borde-sutil: inset 0 0 0 1px rgba(18, 18, 18, 0.1);
   --ancho-maximo: 1200px;
-
-  /* --- Alias semánticos que usan los componentes --- */
-  --color-fondo: var(--color-obsidian);
-  --color-superficie: var(--color-graphite);
-  --color-borde: var(--color-graphite);
-  --color-texto: var(--color-white);
-  --color-texto-suave: var(--color-fog);
+  --alto-barra: 64px;
   --espacio: var(--spacing-16);
 
+  /* --- Tema oscuro (por defecto) --- */
+  --color-fondo: var(--obsidian);
+  --color-superficie: var(--graphite);
+  --color-superficie-hover: #3a3a3a;
+  --color-borde: var(--graphite);
+  --color-contorno: var(--mid-gray);
+  --color-contorno-hover: var(--fog);
+  --color-texto: var(--white);
+  --color-texto-medio: var(--silver);
+  --color-texto-suave: var(--fog);
+  --color-enlace: var(--signal-blue);
+  --color-acento: var(--signal-blue);
+  /* Único color fuera de la escala de grises además del azul: errores y borrado */
+  --color-alerta: #ff6b6b;
+  --color-sobre-alerta: var(--obsidian);
+  --btn-primario-fondo: var(--white);
+  --btn-primario-texto: var(--obsidian);
+  --btn-primario-hover: var(--silver);
+  --fila-hover: rgba(255, 255, 255, 0.04);
+  --barra-fondo: rgba(18, 18, 18, 0.72);
+  --menu-sombra: 0 0 0 1px var(--graphite);
+  --fondo-animado-opacidad: 0.22;
+
   color-scheme: dark;
+}
+
+/* --- Tema claro --- */
+:root[data-tema='claro'] {
+  --color-fondo: var(--bone);
+  --color-superficie: var(--white);
+  --color-superficie-hover: #e9e9e9;
+  --color-borde: #dddddd;
+  --color-contorno: #b3b3b3;
+  --color-contorno-hover: var(--mid-gray);
+  --color-texto: var(--obsidian);
+  --color-texto-medio: var(--graphite);
+  --color-texto-suave: var(--mid-gray);
+  /* El azul de la marca no tiene contraste suficiente sobre fondo claro para texto */
+  --color-enlace: #2563d9;
+  --color-acento: var(--signal-blue);
+  --color-alerta: #d93636;
+  --color-sobre-alerta: var(--white);
+  --btn-primario-fondo: var(--obsidian);
+  --btn-primario-texto: var(--white);
+  --btn-primario-hover: var(--graphite);
+  --fila-hover: rgba(0, 0, 0, 0.035);
+  --barra-fondo: rgba(242, 242, 242, 0.78);
+  --menu-sombra: 0 0 0 1px #dddddd;
+  --fondo-animado-opacidad: 0.32;
+
+  color-scheme: light;
+}
+
+/* --- Transición entre temas --- */
+
+/* Con View Transitions: se anima el círculo desde JS, no el fundido por defecto */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Sin View Transitions: fundido de colores durante el cambio */
+.tema-en-transicion,
+.tema-en-transicion *,
+.tema-en-transicion *::before,
+.tema-en-transicion *::after {
+  transition:
+    background-color 0.5s ease,
+    color 0.5s ease,
+    border-color 0.5s ease,
+    fill 0.5s ease,
+    box-shadow 0.5s ease !important;
 }
 
 /* --- Base --- */
@@ -75,7 +139,7 @@ h1,
 h2,
 h3 {
   margin: 0 0 var(--spacing-16);
-  color: var(--color-white);
+  color: var(--color-texto);
 }
 
 /* Título de página: grande y fino, a escala display */
@@ -101,7 +165,7 @@ h2 {
 }
 
 a {
-  color: var(--color-signal-blue);
+  color: var(--color-enlace);
   text-decoration: none;
 
   &:hover {
@@ -110,11 +174,12 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-signal-blue);
+  outline: 2px solid var(--color-acento);
   outline-offset: 2px;
 }
 
 .contenedor {
+  position: relative;
   max-width: var(--ancho-maximo);
   margin: 0 auto;
   padding: var(--spacing-48) var(--spacing-24) var(--spacing-64);
@@ -126,7 +191,6 @@ a {
   }
 }
 
-/* Contenedor sin fondo ni borde: el contenido es lo que se ve */
 .tarjeta {
   background: none;
 }
@@ -164,7 +228,7 @@ a {
   font-size: var(--text-body-sm);
 
   &:hover {
-    color: var(--color-white);
+    color: var(--color-texto);
     text-decoration: none;
   }
 }
@@ -177,8 +241,8 @@ a {
   width: 40px;
   aspect-ratio: 1;
   border-radius: var(--radio);
-  background: var(--color-graphite);
-  color: var(--color-fog);
+  background: var(--color-superficie);
+  color: var(--color-texto-suave);
   font-weight: 600;
   text-transform: uppercase;
 }
@@ -212,37 +276,56 @@ a {
   }
 }
 
-/* Acción principal: relleno blanco */
+/* Acción principal: relleno de alto contraste (blanco en oscuro, negro en claro) */
 .btn-primario {
-  background: var(--color-white);
-  color: var(--color-obsidian);
+  background: var(--btn-primario-fondo);
+  color: var(--btn-primario-texto);
 
   &:hover:not(:disabled) {
-    background: var(--color-silver);
+    background: var(--btn-primario-hover);
   }
 }
 
 /* Acción secundaria: solo contorno fino */
 .btn-secundario {
   background: transparent;
-  color: var(--color-white);
-  box-shadow: inset 0 0 0 1px var(--color-mid-gray);
+  color: var(--color-texto);
+  box-shadow: inset 0 0 0 1px var(--color-contorno);
 
   &:hover:not(:disabled) {
-    box-shadow: inset 0 0 0 1px var(--color-fog);
-    background: rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 0 0 1px var(--color-contorno-hover);
+    background: var(--fila-hover);
   }
 }
 
 /* Botón de texto (navegación, acciones de bajo énfasis) */
 .btn-fantasma {
   background: none;
-  color: var(--color-fog);
+  color: var(--color-texto-suave);
   font-weight: 400;
   padding-inline: var(--spacing-8);
 
   &:hover:not(:disabled) {
-    color: var(--color-white);
+    color: var(--color-texto);
+  }
+}
+
+/* Botón cuadrado solo con icono */
+.btn-icono {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: none;
+  color: var(--color-texto-suave);
+
+  &:hover:not(:disabled) {
+    color: var(--color-texto);
+    background: var(--fila-hover);
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
   }
 }
 
@@ -254,7 +337,7 @@ a {
 
   &:hover:not(:disabled) {
     background: var(--color-alerta);
-    color: var(--color-obsidian);
+    color: var(--color-sobre-alerta);
   }
 }
 
@@ -263,7 +346,7 @@ a {
   font-size: var(--text-caption);
 }
 
-/* --- Formularios: campos grafito sin borde visible --- */
+/* --- Formularios --- */
 
 .campo {
   display: flex;
@@ -283,23 +366,23 @@ a {
     border-radius: var(--radio);
     font: inherit;
     font-size: var(--text-body-sm);
-    color: var(--color-white);
-    background: var(--color-graphite);
-    box-shadow: var(--borde-sutil);
+    color: var(--color-texto);
+    background: var(--color-superficie);
+    box-shadow: inset 0 0 0 1px var(--color-borde);
     transition: background-color 0.15s, box-shadow 0.15s;
 
     &::placeholder {
-      color: var(--color-fog);
+      color: var(--color-texto-suave);
     }
 
     &:hover {
-      background: #3a3a3a;
+      background: var(--color-superficie-hover);
     }
 
     &:focus {
       outline: none;
-      background: #3a3a3a;
-      box-shadow: inset 0 0 0 1px var(--color-signal-blue);
+      background: var(--color-superficie-hover);
+      box-shadow: inset 0 0 0 1px var(--color-acento);
     }
 
     &.invalido {
@@ -333,7 +416,7 @@ a {
   td {
     padding: var(--spacing-12) var(--spacing-16);
     text-align: left;
-    border-bottom: 1px solid var(--color-graphite);
+    border-bottom: 1px solid var(--color-borde);
   }
 
   th {
@@ -341,7 +424,7 @@ a {
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: var(--color-fog);
+    color: var(--color-texto-suave);
   }
 
   tbody tr {
@@ -352,7 +435,7 @@ a {
     cursor: pointer;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.04);
+      background: var(--fila-hover);
     }
   }
 
@@ -371,22 +454,30 @@ a {
   gap: var(--spacing-12);
   padding: var(--spacing-12) var(--spacing-16);
   border-radius: var(--radio);
-  background: var(--color-graphite);
-  color: var(--color-white);
-  box-shadow: inset 3px 0 0 var(--color-fog);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  box-shadow:
+    inset 3px 0 0 var(--color-texto-suave),
+    var(--menu-sombra);
   margin-bottom: var(--spacing-24);
 }
 
 .mensaje-error {
-  box-shadow: inset 3px 0 0 var(--color-alerta);
+  box-shadow:
+    inset 3px 0 0 var(--color-alerta),
+    var(--menu-sombra);
 }
 
 .mensaje-exito {
-  box-shadow: inset 3px 0 0 var(--color-white);
+  box-shadow:
+    inset 3px 0 0 var(--color-texto),
+    var(--menu-sombra);
 }
 
 .mensaje-info {
-  box-shadow: inset 3px 0 0 var(--color-signal-blue);
+  box-shadow:
+    inset 3px 0 0 var(--color-acento),
+    var(--menu-sombra);
 }
 
 .badge {
@@ -396,8 +487,8 @@ a {
   font-size: var(--text-caption);
   font-weight: 600;
   letter-spacing: 0.04em;
-  background: var(--color-graphite);
-  color: var(--color-fog);
+  background: var(--color-superficie);
+  color: var(--color-texto-suave);
 }
 
 /* Texto solo para lectores de pantalla */

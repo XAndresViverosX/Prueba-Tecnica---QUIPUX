@@ -33,11 +33,11 @@ import { AvisosService } from './avisos.service';
       font-size: 1.25rem;
       line-height: 1;
       cursor: pointer;
-      color: var(--color-fog);
+      color: var(--color-texto-suave);
     }
 
     .cerrar:hover {
-      color: var(--color-white);
+      color: var(--color-texto);
     }
   `,
 })

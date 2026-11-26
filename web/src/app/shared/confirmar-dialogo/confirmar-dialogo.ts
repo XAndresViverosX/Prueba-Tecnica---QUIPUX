@@ -22,8 +22,8 @@ import { Component, ElementRef, signal, viewChild } from '@angular/core';
       border-radius: var(--radio);
       padding: var(--spacing-24);
       width: min(420px, calc(100vw - 2rem));
-      background: var(--color-graphite);
-      color: var(--color-white);
+      background: var(--color-superficie);
+      color: var(--color-texto);
     }
 
     dialog::backdrop {
@@ -36,7 +36,7 @@ import { Component, ElementRef, signal, viewChild } from '@angular/core';
 
     p {
       margin: 0 0 var(--spacing-24);
-      color: var(--color-silver);
+      color: var(--color-texto-medio);
     }
   `,
 })

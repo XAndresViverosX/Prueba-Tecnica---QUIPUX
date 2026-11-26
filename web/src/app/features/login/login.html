@@ -1,7 +1,12 @@
 <main class="pantalla-login">
+  <div class="esquina">
+    <app-boton-tema />
+  </div>
+
   <form class="tarjeta" [formGroup]="form" (ngSubmit)="ingresar()" novalidate>
-    <p class="texto-suave">🎵 Listas de reproducción</p>
+    <app-logo [tamano]="30" class="logo-login" />
     <h1>Iniciar sesión</h1>
+    <p class="texto-suave bienvenida">Tus listas de reproducción, en un solo lugar.</p>
 
     @if (errorGeneral(); as error) {
       <div class="mensaje mensaje-error" role="alert">{{ error }}</div>

@@ -4,11 +4,13 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
+import { BotonTema } from '../../shared/boton-tema/boton-tema';
 import { erroresDeCampo, mensajeDeError } from '../../shared/errores-api';
+import { Logo } from '../../shared/logo/logo';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, Logo, BotonTema],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })

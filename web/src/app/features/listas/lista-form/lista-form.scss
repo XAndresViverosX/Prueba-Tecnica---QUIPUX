@@ -8,7 +8,7 @@
 
 .canciones {
   border: none;
-  border-top: 1px solid var(--color-graphite);
+  border-top: 1px solid var(--color-borde);
   padding: var(--spacing-24) 0 0;
   margin: 0 0 var(--spacing-32);
 
@@ -27,7 +27,7 @@
 
 .cancion {
   padding: var(--spacing-16) 0;
-  border-bottom: 1px solid var(--color-graphite);
+  border-bottom: 1px solid var(--color-borde);
   margin-bottom: var(--spacing-16);
 }
 
@@ -36,7 +36,7 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: var(--spacing-12);
-  color: var(--color-fog);
+  color: var(--color-texto-suave);
 }
 
 .cancion-campos {

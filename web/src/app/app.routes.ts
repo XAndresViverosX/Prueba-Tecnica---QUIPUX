@@ -7,7 +7,7 @@ export const routes: Routes = [
   {
     path: 'login',
     canActivate: [invitadoGuard],
-    title: 'Iniciar sesión',
+    title: 'Iniciar sesión · Pulso',
     loadComponent: () => import('./features/login/login').then((m) => m.Login),
   },
   {
@@ -18,19 +18,19 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'listas' },
       {
         path: 'listas',
-        title: 'Listas de reproducción',
+        title: 'Listas · Pulso',
         loadComponent: () => import('./features/listas/listas-tabla/listas-tabla').then((m) => m.ListasTabla),
       },
       {
         // Fuera de /listas/... para que una lista llamada "nueva" no choque con esta ruta
         path: 'nueva-lista',
         canActivate: [adminGuard],
-        title: 'Nueva lista',
+        title: 'Nueva lista · Pulso',
         loadComponent: () => import('./features/listas/lista-form/lista-form').then((m) => m.ListaForm),
       },
       {
         path: 'listas/:nombre',
-        title: 'Detalle de la lista',
+        title: 'Detalle de la lista · Pulso',
         loadComponent: () => import('./features/listas/lista-detalle/lista-detalle').then((m) => m.ListaDetalle),
       },
     ],

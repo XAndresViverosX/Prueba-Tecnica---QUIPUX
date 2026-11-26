@@ -1,27 +1,50 @@
 .pantalla-login {
+  position: relative;
   min-height: 100vh;
   display: grid;
   place-items: center;
   padding: var(--spacing-24) var(--spacing-16);
 }
 
-.tarjeta {
-  width: min(360px, 100%);
+.esquina {
+  position: absolute;
+  top: var(--spacing-16);
+  right: var(--spacing-16);
+}
 
-  > .texto-suave {
-    margin: 0 0 var(--spacing-8);
-    font-size: var(--text-body-sm);
-  }
+/* Panel translúcido para que el fondo animado se vea detrás */
+.tarjeta {
+  width: min(400px, 100%);
+  padding: var(--spacing-32);
+  border-radius: var(--radio);
+  background: var(--barra-fondo);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: var(--menu-sombra);
 
   h1 {
     font-size: var(--text-heading);
     font-weight: 300;
     line-height: 1.15;
-    margin-bottom: var(--spacing-32);
+    margin: var(--spacing-32) 0 var(--spacing-8);
   }
+}
+
+.bienvenida {
+  margin: 0 0 var(--spacing-32);
+}
+
+.logo-login {
+  display: block;
 }
 
 .ancho-completo {
   width: 100%;
   padding-block: var(--spacing-12);
+}
+
+@media (max-width: 600px) {
+  .tarjeta {
+    padding: var(--spacing-24);
+  }
 }
