@@ -260,7 +260,7 @@ Cómo lo corregiría, y lo que ya quedó así en mi proyecto:
 
 ---
 
-## Construcción de la API: decisiones y correcciones a la IA
+## Construcción de la API y el front: decisiones y correcciones a la IA
 
 - Versión: pedí Spring Boot 3 y la IA me avisó que la 3.5 ya no tiene soporte gratuito (desde el 30/06/2026). Acepté subir a 4.2.0 porque el proyecto todavía no tenía código.
 - N+1 en GET /lists: la IA solo puso JOIN FETCH en el GET por nombre. Le pedí agregarlo también al listado general, porque si no se hace una consulta de canciones por cada lista. Lo verifiqué con el log SQL: una sola consulta.
@@ -273,6 +273,12 @@ Cómo lo corregiría, y lo que ya quedó así en mi proyecto:
 - Con `denyAll`, una ruta mal escrita como `/list` responde 403 en vez de 404. Lo noté probando en Postman. Es más seguro (no revela qué rutas existen), pero confunde al depurar.
 - Spring Security 7 publica solo el endpoint `/.well-known/oauth-protected-resource`. No lo pedí; la IA lo descubrió en las pruebas. Es metadata pública del RFC 9728 y lo dejé.
 - Login con token vencido: si una petición a /auth/login lleva un Bearer inválido, Spring responde 401 antes de llegar al endpoint, aunque la ruta sea pública. Lo encontré en Postman porque el login heredaba el token de la colección. Lo tengo en cuenta para el front: el interceptor no debe enviar el token a /auth/login.
+
+- Versión de Angular: la IA propuso que actualizara Node para usar Angular 22.3, que pide Node 24.15 o más reciente. Me quedé en Angular 21 (LTS), que funciona con mi Node 24.14. La prueba la tiene que poder ejecutar quien la revise, y exigir una versión de Node más nueva lo complica sin aportarle nada a este proyecto. En el backend sí subí a Spring Boot 4.2 porque la 3.5 ya no tenía soporte; aquí la 21 sí lo tiene.
+- Estructura del front: acepté la propuesta de `core/` para lo que usa toda la app (sesión, interceptor, guards, modelos) y `features/` con una carpeta por pantalla.
+- Confirmación de borrado: acepté un diálogo propio con `<dialog>` nativo en vez de `confirm()` del navegador, que bloquea la página y no sigue el estilo de la app.
+- Front probado en el navegador como ADMIN y como USER: creación con canciones, 409 junto al campo, validación de "/" antes de enviar, borrado con confirmación, guard de /nueva-lista para USER y un DELETE forzado con token de USER (403, la lista no se borró). Encontré que en celular la tabla se salía de la pantalla y pedí mostrar tarjetas en pantallas pequeñas.
+- El rol que muestra el front sale de leer el JWT sin verificar la firma. Lo acepté porque solo decide qué botones mostrar; quien autoriza de verdad es la API, y lo comprobé con el DELETE forzado.
 
 ---
 
