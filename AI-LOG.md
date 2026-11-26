@@ -162,7 +162,17 @@ La cobertura funcional del contrato es buena: están los códigos que pide el en
 
 ### Lo que implementé o corregí yo mismo
 
----
+**Bug que encontré y corregí.** Probando en Postman, una lista con nombre "AC/DC" se creaba con 201, pero `GET` y `DELETE` de `/lists/AC%2FDC` respondían 400 con una página HTML de Tomcat, porque el servidor rechaza `%2F` en la URL por defecto. La lista quedaba creada y no había forma de consultarla ni borrarla por la API. Ninguno de los 24 tests generados lo detectaba. La corrección fue validar en el POST (`@Pattern` en el DTO) que el nombre no tenga `/` ni `\`, con 400 y el mensaje en el mapa de errores. Le pedí el cambio a la IA y escribí yo el test que lo cubre.
+
+**Tests que agregué** (`PruebasPropiasIntegracionTest`). Son de integración con `@SpringBootTest`: login real, JWT real y base H2 real, sin mocks. Los tests de la IA mockean el servicio o simulan el JWT, así que nunca prueban la seguridad de punta a punta.
+
+1. `usuarioConRolUserNoPuedeBorrarYLaListaSigueExistiendo`: admin crea una lista y user intenta borrarla → 403. Después compruebo que la lista sigue ahí, porque el código de respuesta solo no garantiza que no se haya borrado nada.
+2. `tokenConRolCambiadoAManoEsRechazado`: tomo el token de user, edito el payload para que diga ADMIN y conservo la firma original → 401, y la lista no se borra. Simula una escalada de privilegios y prueba que la firma HS256 se valida de verdad.
+3. `nombreConBarraSeRechazaYNoQuedaGuardado`: POST con "AC/DC" → 400 con el error en `errores.nombre`, y verifico en el GET que la lista no quedó guardada, que era justo el problema original.
+
+Detalle que encontré al escribir el segundo: si el rol en el token no se llamara exactamente "USER", el `replace` no cambiaría nada y el test pasaría por la razón equivocada (un token sin modificar también funciona). Por eso agregué una aserción que confirma que el payload sí cambió antes de enviarlo.
+
+Resultado: 27 tests, todos pasan.
 
 ## Ejercicio 3 — Revisión crítica de una sugerencia de seguridad
 
@@ -176,10 +186,6 @@ La cobertura funcional del contrato es buena: están los códigos que pide el en
 
 ---
 
-## Reflexión final (obligatoria)
-
-- Usó `@OrderColumn` en una relación bidireccional, que Hibernate no recomienda, y me dijo que el UPDATE extra no importaba en vez de reconocer el problema. Lo vi por el warning en el log, no porque la IA lo dijera.
-
 ## Construcción de la API: decisiones y correcciones a la IA
 
 - Versión: pedí Spring Boot 3 y la IA me avisó que la 3.5 ya no tiene soporte gratuito (desde el 30/06/2026). Acepté subir a 4.2.0 porque el proyecto todavía no tenía código.
@@ -187,14 +193,22 @@ La cobertura funcional del contrato es buena: están los códigos que pide el en
 - Condición de carrera en el 409: la propuesta validaba duplicados solo con `existsByNombre`. Si llegan dos POST iguales al mismo tiempo, los dos pasan la validación. Pedí además una restricción `unique` en la columna y que esa violación también responda 409.
 - `@OrderColumn` mal usado: la IA lo puso en una relación con `mappedBy`, Hibernate lo advirtió en el log (HHH160246) y generaba un UPDATE extra por canción. La IA lo había presentado como un costo sin importancia. Lo cambié a `@OrderBy("id")`.
 - Procesos colgados: la IA dejó una instancia de la API corriendo (en el 8099) después de sus pruebas y tuve que detenerla. Aparte, en mi equipo el 8080 lo ocupa otro servicio (AgentService), así que corro la API con `--server.port=8081`. El proyecto sigue en 8080 por defecto.
-- Login con token vencido: si una petición a /auth/login lleva un Bearer inválido, Spring responde 401 antes de llegar al endpoint, aunque la ruta sea pública. Lo encontré en Postman porque el login heredaba el token de la colección. Lo tengo en cuenta para el front: el interceptor no debe enviar el token a /auth/login.
 - Seguridad JWT: pedí usar el soporte de Spring (oauth2-resource-server con Nimbus, HS256) en vez de jjwt con un filtro escrito a mano, para no reimplementar validación de tokens. El secreto y las contraseñas salen de variables de entorno y la app no arranca si faltan.
 - La IA sobrescribió el `toString()` de `LoginRequest` para que la contraseña no termine en un log. No se lo pedí y lo acepté: un `record` imprime todos sus campos por defecto.
 - CSRF desactivado: lo acepté porque el token viaja en el header `Authorization` y no hay cookies ni sesión. Si el token pasara a una cookie, habría que volver a activarlo.
 - Con `denyAll`, una ruta mal escrita como `/list` responde 403 en vez de 404. Lo noté probando en Postman. Es más seguro (no revela qué rutas existen), pero confunde al depurar.
 - Spring Security 7 publica solo el endpoint `/.well-known/oauth-protected-resource`. No lo pedí; la IA lo descubrió en las pruebas. Es metadata pública del RFC 9728 y lo dejé.
+- Login con token vencido: si una petición a /auth/login lleva un Bearer inválido, Spring responde 401 antes de llegar al endpoint, aunque la ruta sea pública. Lo encontré en Postman porque el login heredaba el token de la colección. Lo tengo en cuenta para el front: el interceptor no debe enviar el token a /auth/login.
+
+---
+
+## Reflexión final (obligatoria)
 
 ### ¿Dónde falló, alucinó o se equivocó la IA durante esta prueba?
+
+- Usó `@OrderColumn` en una relación bidireccional, que Hibernate no recomienda, y me dijo que el UPDATE extra no importaba en vez de reconocer el problema. Lo vi por el warning en el log, no porque la IA lo dijera.
+- Dejó pasar el N+1 en el listado general y la condición de carrera del 409. Las dos las tuve que pedir yo.
+- No validó qué caracteres puede tener el nombre de una lista. Con "AC/DC" se crea un recurso que la misma API después no puede consultar ni borrar.
 
 ### ¿Qué parte del trabajo NO delegarías a la IA y por qué?
 
