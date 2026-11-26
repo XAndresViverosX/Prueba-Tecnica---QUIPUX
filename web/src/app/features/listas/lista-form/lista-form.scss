@@ -1,5 +1,6 @@
 .formulario {
   max-width: 760px;
+  padding: var(--spacing-32);
 
   h1 {
     margin-bottom: var(--spacing-32);
@@ -46,5 +47,11 @@
 
   .campo {
     margin-bottom: var(--spacing-8);
+  }
+}
+
+@media (max-width: 600px) {
+  .formulario {
+    padding: var(--spacing-20, 20px);
   }
 }

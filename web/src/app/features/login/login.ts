@@ -2,8 +2,10 @@ import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 
 import { AuthService } from '../../core/auth/auth.service';
+import { CargaService } from '../../core/carga/carga.service';
 import { BotonTema } from '../../shared/boton-tema/boton-tema';
 import { erroresDeCampo, mensajeDeError } from '../../shared/errores-api';
 import { Logo } from '../../shared/logo/logo';
@@ -17,6 +19,7 @@ import { Logo } from '../../shared/logo/logo';
 export class Login {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly carga = inject(CargaService);
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     usuario: ['', Validators.required],
@@ -36,17 +39,19 @@ export class Login {
     this.errorGeneral.set(null);
     this.erroresServidor.set({});
 
-    this.auth.login(this.form.getRawValue()).subscribe({
-      next: () => this.router.navigate(['/listas']),
-      error: (error: unknown) => {
+    // La pantalla de carga cubre la validación y dura al menos 1,25 s;
+    // si el login falla, se quita al instante y se muestra el error aquí.
+    this.carga
+      .ejecutar(firstValueFrom(this.auth.login(this.form.getRawValue())))
+      .then(() => this.router.navigate(['/listas']))
+      .catch((error: unknown) => {
         this.enviando.set(false);
         this.erroresServidor.set(erroresDeCampo(error));
         const esValidacion = error instanceof HttpErrorResponse && error.status === HttpStatusCode.BadRequest;
         if (!esValidacion) {
           this.errorGeneral.set(mensajeDeError(error));
         }
-      },
-    });
+      });
   }
 
   /** Error a mostrar junto al campo: primero el de la API, si no, el de la validación local. */

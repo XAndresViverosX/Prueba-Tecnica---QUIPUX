@@ -1,6 +1,6 @@
 <a routerLink="/listas" class="enlace-volver">← Volver a las listas</a>
 
-<form class="formulario" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+<form class="formulario panel" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
   <h1>Nueva lista</h1>
 
   @if (errorGeneral(); as error) {

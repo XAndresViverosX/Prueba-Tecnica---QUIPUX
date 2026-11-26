@@ -62,6 +62,9 @@
   --btn-primario-hover: var(--silver);
   --fila-hover: rgba(255, 255, 255, 0.04);
   --barra-fondo: rgba(18, 18, 18, 0.72);
+  /* Paneles donde se lee o se llena información: casi opacos y con desenfoque */
+  --panel-fondo: rgba(24, 24, 24, 0.86);
+  --panel-fondo-intenso: rgba(18, 18, 18, 0.9);
   --menu-sombra: 0 0 0 1px var(--graphite);
   --fondo-animado-opacidad: 0.22;
 
@@ -89,6 +92,8 @@
   --btn-primario-hover: var(--graphite);
   --fila-hover: rgba(0, 0, 0, 0.035);
   --barra-fondo: rgba(242, 242, 242, 0.78);
+  --panel-fondo: rgba(255, 255, 255, 0.86);
+  --panel-fondo-intenso: rgba(242, 242, 242, 0.92);
   --menu-sombra: 0 0 0 1px #dddddd;
   --fondo-animado-opacidad: 0.32;
 
@@ -204,8 +209,23 @@ a {
   font-size: var(--text-body);
 }
 
+/* Panel difuminado: el fondo animado se ve detrás, pero sin restar legibilidad */
+.panel,
+.tarjeta-tabla {
+  border-radius: var(--radio);
+  background: var(--panel-fondo);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: var(--menu-sombra);
+}
+
 .tarjeta-tabla {
   overflow-x: auto;
+
+  /* La última fila no necesita separador: ya la cierra el borde del panel */
+  .tabla tbody tr:last-child td {
+    border-bottom: none;
+  }
 }
 
 .encabezado-seccion {

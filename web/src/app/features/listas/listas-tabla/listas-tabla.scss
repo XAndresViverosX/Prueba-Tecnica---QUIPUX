@@ -14,8 +14,7 @@
 }
 
 .vacio {
-  padding: var(--spacing-32) 0;
-  border-top: 1px solid var(--color-borde);
+  padding: var(--spacing-24);
   font-size: var(--text-body);
 }
 
@@ -28,6 +27,15 @@
   .encabezado-listas {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  /* En celular cada lista ya es una tarjeta opaca: el contenedor no lleva panel */
+  .tarjeta-tabla {
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+    overflow: visible;
   }
 
   .tabla-listas {

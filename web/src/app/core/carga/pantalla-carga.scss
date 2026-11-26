@@ -1,0 +1,90 @@
+/* Ocupa toda la pantalla, por encima de todo. Deja ver el fondo animado,
+   muy difuminado, detrás. Oculta hasta que GSAP la muestra. */
+.pantalla {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--panel-fondo-intenso);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+
+  &.activa {
+    pointer-events: auto;
+  }
+}
+
+.contenido {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.logo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+}
+
+.marca {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  fill: var(--color-acento);
+  overflow: visible;
+}
+
+/* Anillos que "laten" hacia afuera desde el logo */
+.anillo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--color-acento);
+  opacity: 0;
+}
+
+.palabra {
+  display: flex;
+  margin: var(--spacing-16) 0 0;
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  color: var(--color-texto);
+}
+
+.letra {
+  display: inline-block;
+}
+
+.frase {
+  min-height: 1.5em;
+  margin: var(--spacing-16) 0 var(--spacing-24);
+  font-size: var(--text-body);
+  font-weight: 300;
+  color: var(--color-texto-suave);
+}
+
+.progreso {
+  width: 180px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--color-borde);
+}
+
+.progreso-relleno {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--color-acento);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}

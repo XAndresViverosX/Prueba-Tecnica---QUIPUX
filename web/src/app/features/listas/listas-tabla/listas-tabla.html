@@ -13,7 +13,7 @@
     <button type="button" class="btn btn-secundario btn-pequeno" (click)="cargar()">Reintentar</button>
   </div>
 } @else if (listas().length === 0) {
-  <div class="vacio texto-suave">
+  <div class="vacio panel texto-suave">
     Todavía no hay listas.
     @if (auth.esAdmin()) {
       <a routerLink="/nueva-lista">Crea la primera</a>.

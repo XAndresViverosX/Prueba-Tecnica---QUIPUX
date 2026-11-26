@@ -1,0 +1,25 @@
+<div #raiz class="pantalla" [class.activa]="visible()" [attr.aria-hidden]="!visible()">
+  <div class="contenido">
+    <div class="logo">
+      <span class="anillo" aria-hidden="true"></span>
+      <span class="anillo" aria-hidden="true"></span>
+      <svg class="marca" viewBox="0 0 64 64" aria-hidden="true">
+        <path class="barra-logo" d="M3 48 15 19h14L17 48Z" />
+        <path class="barra-logo" d="M18 53 36 10h14L32 53Z" />
+        <path class="barra-logo" d="M38 48 46 30h15l-9 18Z" />
+      </svg>
+    </div>
+
+    <p class="palabra" aria-label="Pulso">
+      @for (letra of letras; track $index) {
+        <span class="letra" aria-hidden="true">{{ letra }}</span>
+      }
+    </p>
+
+    <p class="frase" role="status" aria-live="polite">{{ frase() }}</p>
+
+    <div class="progreso" aria-hidden="true">
+      <span class="progreso-relleno"></span>
+    </div>
+  </div>
+</div>
