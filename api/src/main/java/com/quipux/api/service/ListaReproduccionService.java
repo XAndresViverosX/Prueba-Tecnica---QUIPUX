@@ -6,11 +6,13 @@ import com.quipux.api.exception.ListaDuplicadaException;
 import com.quipux.api.exception.ListaNoEncontradaException;
 import com.quipux.api.mapper.ListaReproduccionMapper;
 import com.quipux.api.repository.ListaReproduccionRepository;
+import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Locale;
 
 @Service
 @Transactional(readOnly = true)
@@ -35,8 +37,25 @@ public class ListaReproduccionService {
             ListaReproduccion guardada = repository.saveAndFlush(mapper.toEntity(dto));
             return mapper.toDto(guardada);
         } catch (DataIntegrityViolationException ex) {
-            throw new ListaDuplicadaException(dto.nombre());
+            // Solo la restricción unique del nombre significa "ya existe". Cualquier
+            // otra violación (longitud, nulos...) es un error distinto y se propaga.
+            if (violaNombreUnico(ex)) {
+                throw new ListaDuplicadaException(dto.nombre());
+            }
+            throw ex;
         }
+    }
+
+    /** Busca en la causa la violación de la restricción {@code uk_lista_nombre}. */
+    private static boolean violaNombreUnico(DataIntegrityViolationException ex) {
+        for (Throwable causa = ex; causa != null; causa = causa.getCause()) {
+            if (causa instanceof ConstraintViolationException violacion) {
+                String restriccion = violacion.getConstraintName();
+                return restriccion != null && restriccion.toLowerCase(Locale.ROOT)
+                        .contains(ListaReproduccion.RESTRICCION_NOMBRE_UNICO);
+            }
+        }
+        return false;
     }
 
     public List<ListaReproduccionDto> listar() {

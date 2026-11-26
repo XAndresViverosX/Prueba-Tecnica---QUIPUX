@@ -13,8 +13,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
@@ -62,8 +64,10 @@ class ListaReproduccionServiceTest {
     @Test
     void crearTraduceViolacionDeUnicidadADuplicada() {
         when(repository.existsByNombre("Lista 1")).thenReturn(false);
+        // Misma causa que produce H2 cuando dos POST con el mismo nombre llegan a la vez
         when(repository.saveAndFlush(any(ListaReproduccion.class)))
-                .thenThrow(new DataIntegrityViolationException("unique"));
+                .thenThrow(new DataIntegrityViolationException("unique", new ConstraintViolationException(
+                        "duplicado", new SQLException(), "PUBLIC.UK_LISTA_NOMBRE INDEX PUBLIC.UK_LISTA_NOMBRE_INDEX_F")));
 
         assertThatThrownBy(() -> service.crear(new ListaReproduccionDto("Lista 1", null, null)))
                 .isInstanceOf(ListaDuplicadaException.class);
