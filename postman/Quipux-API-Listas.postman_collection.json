@@ -1,0 +1,273 @@
+{
+  "info": {
+    "_postman_id": "54db70cf-3932-4a47-93d9-b0f181a54e4c",
+    "name": "Quipux - API Listas",
+    "description": "Colección para probar la API de listas de reproducción de la prueba técnica de Quipux (Spring Boot 4.2 + JWT). El código y las instrucciones completas están en el README del repositorio.\n\n## Antes de empezar\n\n1. Levanta la API con las variables de entorno `JWT_SECRET`, `USER_PASSWORD` y `ADMIN_PASSWORD` (ver README).\n    \n2. En la pestaña **Variables** de esta colección, revisa `baseUrl`. Por defecto es `http://localhost:8080`.\n    \n3. En los dos logins, cambia la contraseña del body por la que pusiste en `ADMIN_PASSWORD` y `USER_PASSWORD`.\n    \n\n## Cómo usarla\n\nCorre primero un login. Guarda el token en la variable `token` y el resto de peticiones lo usan como `Bearer`, heredado de la colección. El último login que corras decide con qué rol vas.\n\n| Petición | Rol | Resultado esperado |\n| --- | --- | --- |\n| 00 Login admin | Público | 200 con el token de ADMIN |\n| 00 Login user | Público | 200 con el token de USER |\n| 01 Crear lista | ADMIN | 201 con `Location`. La segunda vez, 409 |\n| 02 Ver todas | USER o ADMIN | 200 |\n| 03 Ver una | USER o ADMIN | 200, o 404 si ya se borró |\n| 04 Borrar | ADMIN | 204\\. Con el token de USER, 403 |\n| 05 Error - descripción larga | ADMIN | 400 con `errores.descripcion` |\n| 06 Ver lista inexistente | USER o ADMIN | 404 |\n| 07 Error - nombre con barra | ADMIN | 400 con `errores.nombre` |\n\n## Para tener en cuenta\n\n- Los logins van con **No Auth** a propósito: si mandan un token vencido, Spring responde 401 antes de llegar al endpoint.\n    \n- Sin token, cualquier petición a `/lists` responde 401.\n    \n- La 05 genera la descripción de 1001 caracteres en el script _Before request_ y usa `{{$timestamp}}` en el nombre para no chocar con el 409.\n    \n- La base es H2 en memoria: al reiniciar la API se pierden las listas creadas.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "39821050"
+  },
+  "item": [
+    {
+      "name": "00 Login admin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"token\", pm.response.json().token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"usuario\": \"admin\",\r\n    \"contrasena\": \"admin123\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "00 Login user",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"token\", pm.response.json().token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"usuario\": \"user\",\r\n    \"contrasena\": \"user123\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "01 Crear lista",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"nombre\": \"Lista 1\",\r\n  \"descripcion\": \"Lista de canciones de Spotify\",\r\n  \"canciones\": [\r\n    {\r\n      \"titulo\": \"La Bicicleta\",\r\n      \"artista\": \"Carlos Vives\",\r\n      \"album\": \"Vives\",\r\n      \"anno\": \"2016\",\r\n      \"genero\": \"Vallenato pop\"\r\n    },\r\n    {\r\n      \"titulo\": \"Rayando el sol\",\r\n      \"artista\": \"Maná\",\r\n      \"album\": \"Falta amor\",\r\n      \"anno\": \"1990\",\r\n      \"genero\": \"Rock\"\r\n    }\r\n  ]\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/lists",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "lists"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07 Error - nombre con barra (400)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"nombre\": \"AC/DC\",\r\n    \"descripcion\": \"rock\",\r\n    \"canciones\": []\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/lists",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "lists"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "02 Ver todas",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/lists",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "lists"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03 Ver una",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/lists/Lista%201",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "lists",
+            "Lista%201"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04 Borrar",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/lists/Lista%201",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "lists",
+            "Lista%201"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05 Error - descripción larga (400)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set(\"descLarga\", \"a\".repeat(1001));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"nombre\": \"Prueba {{$timestamp}}\",\r\n    \"descripcion\": \"{{descLarga}}\",\r\n    \"canciones\": []\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/lists",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "lists"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06 Ver lista inexistente (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/lists/No%20existe",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "lists",
+            "No%20existe"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "token",
+      "secret": true
+    },
+    {
+      "key": "baseUrl",
+      "value": ""
+    }
+  ]
+}

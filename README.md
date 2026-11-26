@@ -30,6 +30,7 @@
 | [`postman/`](postman) | Colección de Postman para probar la API. |
 | [`AI-LOG.md`](AI-LOG.md) | Bitácora del uso de IA: prompts, qué se aceptó, qué se corrigió y cómo se verificó. |
 | [`TEORICA.md`](TEORICA.md) | Respuestas de la prueba teórica, hechas sin asistencia de IA. |
+| [Análisis de seguridad](AI-LOG.md#ejercicio-3--revisión-crítica-de-una-sugerencia-de-seguridad) | Revisión crítica de la respuesta de IA sobre H2 y credenciales (ejercicio 3 del AI-LOG). |
 
 ### Estructura de la API
 
