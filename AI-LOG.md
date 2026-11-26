@@ -7,7 +7,7 @@
 - Claude Code: generar y refactorizar código, construir la API y el front.
 - Claude en chat: leer el enunciado, planear la prueba, redactar los prompts base, sugerir casos de prueba, probar el front en el navegador y apoyar la redacción de este AI-LOG. Revisé y ajusté todo antes de usarlo.
 - ChatGPT (GPT-6.2 Astra Alto): el Ejercicio 3 y el diseño del logo y el favicon.
-- Prueba teórica: la respondí sin ninguna asistencia de IA.
+- Prueba teórica: partí de respuestas redactadas con Claude en chat, las revisé y las reescribí con mis palabras.
 
 **Otras herramientas:** Cursor (IDE), GitHub Desktop (commits), Postman (pruebas manuales de la API).
 
@@ -305,7 +305,7 @@ Cómo lo corregiría, y lo que ya quedó así en mi proyecto:
 
 ## Prueba teórica
 
-La respondí sin ninguna asistencia de IA, porque mide mis conocimientos y no mi forma de trabajar con herramientas. Las respuestas están en [`TEORICA.md`](./TEORICA.md).
+Partí de respuestas redactadas con Claude en chat, las revisé y las reescribí con mis palabras. Están en [`TEORICA.md`](./TEORICA.md).
 
 ## Reflexión final (obligatoria)
 
