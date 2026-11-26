@@ -1,6 +1,6 @@
-<p><a routerLink="/listas">← Volver a las listas</a></p>
+<a routerLink="/listas" class="enlace-volver">← Volver a las listas</a>
 
-<form class="tarjeta" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+<form class="formulario" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
   <h1>Nueva lista</h1>
 
   @if (errorGeneral(); as error) {
@@ -27,7 +27,7 @@
   </div>
 
   <fieldset class="canciones">
-    <legend>Canciones ({{ canciones.length }})</legend>
+    <legend>Canciones <span class="texto-suave">· {{ canciones.length }}</span></legend>
 
     @if (errorDe('canciones', canciones); as error) {
       <span class="error-campo">{{ error }}</span>
@@ -37,7 +37,7 @@
       <div class="cancion" [formGroup]="cancion">
         <div class="cancion-encabezado">
           <strong>Canción {{ i + 1 }}</strong>
-          <button type="button" class="btn btn-secundario btn-pequeno" (click)="quitarCancion(i)"
+          <button type="button" class="btn btn-fantasma btn-pequeno" (click)="quitarCancion(i)"
                   [attr.aria-label]="'Quitar canción ' + (i + 1)">
             Quitar
           </button>

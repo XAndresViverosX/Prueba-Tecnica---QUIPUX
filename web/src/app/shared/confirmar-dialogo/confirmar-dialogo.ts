@@ -18,19 +18,25 @@ import { Component, ElementRef, signal, viewChild } from '@angular/core';
   `,
   styles: `
     dialog {
-      border: 1px solid var(--color-borde);
+      border: none;
       border-radius: var(--radio);
-      padding: 1.5rem;
+      padding: var(--spacing-24);
       width: min(420px, calc(100vw - 2rem));
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      background: var(--color-graphite);
+      color: var(--color-white);
     }
 
     dialog::backdrop {
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(0, 0, 0, 0.7);
     }
 
     h2 {
-      font-size: 1.15rem;
+      font-size: var(--text-subheading);
+    }
+
+    p {
+      margin: 0 0 var(--spacing-24);
+      color: var(--color-silver);
     }
   `,
 })

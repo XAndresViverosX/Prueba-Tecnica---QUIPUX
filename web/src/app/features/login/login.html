@@ -1,7 +1,7 @@
 <main class="pantalla-login">
   <form class="tarjeta" [formGroup]="form" (ngSubmit)="ingresar()" novalidate>
+    <p class="texto-suave">🎵 Listas de reproducción</p>
     <h1>Iniciar sesión</h1>
-    <p class="texto-suave">Listas de reproducción</p>
 
     @if (errorGeneral(); as error) {
       <div class="mensaje mensaje-error" role="alert">{{ error }}</div>

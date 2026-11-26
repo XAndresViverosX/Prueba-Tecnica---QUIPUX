@@ -1,0 +1,58 @@
+.cabecera {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--spacing-24);
+  min-width: 0;
+
+  h1 {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.portada-grande {
+  width: 160px;
+  font-size: var(--text-display);
+  font-weight: 100;
+}
+
+.etiqueta {
+  margin: 0 0 var(--spacing-8);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-fog);
+}
+
+h2 .texto-suave {
+  font-weight: 400;
+}
+
+.titulo-cancion {
+  font-weight: 600;
+}
+
+.vacio {
+  padding: var(--spacing-32) 0;
+  border-top: 1px solid var(--color-graphite);
+  font-size: var(--text-body);
+}
+
+@media (max-width: 600px) {
+  .encabezado-detalle {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cabecera {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-16);
+  }
+
+  .portada-grande {
+    width: 96px;
+    font-size: var(--text-heading);
+  }
+}

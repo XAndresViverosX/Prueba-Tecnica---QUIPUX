@@ -1,34 +1,45 @@
 .barra {
-  background: var(--color-superficie);
-  border-bottom: 1px solid var(--color-borde);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--color-obsidian);
+  border-bottom: 1px solid var(--color-graphite);
 }
 
 .barra-contenido {
-  max-width: 960px;
+  max-width: var(--ancho-maximo);
   margin: 0 auto;
-  padding: 0.75rem var(--espacio);
+  padding: var(--spacing-12) var(--spacing-24);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--espacio);
+  gap: var(--spacing-16);
 }
 
 .marca {
-  font-weight: 700;
-  font-size: 1.05rem;
-  color: var(--color-texto);
-  text-decoration: none;
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--color-white);
+
+  &:hover {
+    text-decoration: none;
+  }
 }
 
 .sesion {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--spacing-8);
   white-space: nowrap;
+  color: var(--color-fog);
 }
 
 /* En pantallas pequeñas: marca corta y nada se parte en dos líneas */
 @media (max-width: 600px) {
+  .barra-contenido {
+    padding-inline: var(--spacing-16);
+  }
+
   .marca {
     white-space: nowrap;
   }
@@ -38,6 +49,6 @@
   }
 
   .sesion {
-    gap: 0.4rem;
+    gap: var(--spacing-4);
   }
 }

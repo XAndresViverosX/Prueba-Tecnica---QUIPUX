@@ -13,7 +13,7 @@
     <button type="button" class="btn btn-secundario btn-pequeno" (click)="cargar()">Reintentar</button>
   </div>
 } @else if (listas().length === 0) {
-  <div class="tarjeta texto-suave">
+  <div class="vacio texto-suave">
     Todavía no hay listas.
     @if (auth.esAdmin()) {
       <a routerLink="/nueva-lista">Crea la primera</a>.
@@ -36,7 +36,10 @@
         @for (lista of listas(); track lista.nombre) {
           <tr class="fila-clicable" (click)="verDetalle(lista)">
             <td>
-              <a [routerLink]="['/listas', lista.nombre]" (click)="$event.stopPropagation()">{{ lista.nombre }}</a>
+              <div class="celda-nombre">
+                <span class="portada" aria-hidden="true">{{ lista.nombre.charAt(0) }}</span>
+                <a [routerLink]="['/listas', lista.nombre]" (click)="$event.stopPropagation()">{{ lista.nombre }}</a>
+              </div>
             </td>
             <td class="texto-suave">{{ lista.descripcion || '—' }}</td>
             <td>

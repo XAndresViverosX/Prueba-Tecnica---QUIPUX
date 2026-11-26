@@ -23,7 +23,7 @@ import { AvisosService } from './avisos.service';
       align-items: center;
       gap: 1rem;
       min-width: min(420px, calc(100vw - 2rem));
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      margin: 0;
     }
 
     .cerrar {
@@ -33,7 +33,11 @@ import { AvisosService } from './avisos.service';
       font-size: 1.25rem;
       line-height: 1;
       cursor: pointer;
-      color: inherit;
+      color: var(--color-fog);
+    }
+
+    .cerrar:hover {
+      color: var(--color-white);
     }
   `,
 })

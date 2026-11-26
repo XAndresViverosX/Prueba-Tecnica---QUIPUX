@@ -13,6 +13,7 @@ import { mensajeDeError, yaManejadoGlobalmente } from '../../../shared/errores-a
   selector: 'app-lista-detalle',
   imports: [RouterLink, ConfirmarDialogo],
   templateUrl: './lista-detalle.html',
+  styleUrl: './lista-detalle.scss',
 })
 export class ListaDetalle implements OnInit {
   private readonly listasService = inject(ListasService);
