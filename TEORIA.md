@@ -122,7 +122,7 @@ Elegiría `LinkedList` para una cola de reproducción en la que el usuario puede
 - C. 204 No Content
 - D. 302 Found
 
-**B. `201 Created`.** En mi API, `POST /lists` devuelve este código cuando crea una lista. Puedo incluir la cabecera `Location` con la ruta del nuevo recurso, por ejemplo, `/lists/42`.
+**B. `201 Created`.** En mi API, `POST /lists` devuelve este código cuando crea una lista. Puedo incluir la cabecera `Location` con la ruta del nuevo recurso, por ejemplo, `/lists/Lista%201`.
 
 ### 10. En Spring, ¿cuál es el propósito de la anotación @Autowired?
 

@@ -116,32 +116,6 @@
       "response": []
     },
     {
-      "name": "07 Error - nombre con barra (400)",
-      "request": {
-        "method": "POST",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n    \"nombre\": \"AC/DC\",\r\n    \"descripcion\": \"rock\",\r\n    \"canciones\": []\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/lists",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "lists"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
       "name": "02 Ver todas",
       "request": {
         "method": "GET",
@@ -244,6 +218,32 @@
           "path": [
             "lists",
             "No%20existe"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07 Error - nombre con barra (400)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"nombre\": \"AC/DC\",\r\n    \"descripcion\": \"rock\",\r\n    \"canciones\": []\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/lists",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "lists"
           ]
         }
       },

@@ -305,7 +305,7 @@ Cómo lo corregiría, y lo que ya quedó así en mi proyecto:
 
 ## Prueba teórica
 
-Partí de respuestas redactadas con Claude en chat, las revisé y las reescribí con mis palabras. Están en [`TEORICA.md`](./TEORICA.md).
+Partí de respuestas redactadas con Claude en chat, las revisé y las reescribí con mis palabras. Están en [`TEORIA.md`](./TEORIA.md).
 
 ## Reflexión final (obligatoria)
 
